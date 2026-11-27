@@ -165,6 +165,7 @@ public class MainController {
 			var loader = new FXMLLoader(getClass().getResource("/cu/uho/workers/view/worker-form.fxml"),
 					I18n.getBundle());
 			Parent root = loader.load();
+			ControllerHelper.switchTheme(root);
 			WorkerFormController form = loader.getController();
 			form.setWorker(toEdit);
 

@@ -31,13 +31,13 @@ public final class ControllerHelper {
 
 	public static void switchTheme(Parent parent, Theme theme) {
 		if (currentTheme != theme) {
-			currentTheme = theme;
+			ControllerHelper.currentTheme = theme;
 			parent.getStyleClass().removeAll(Theme.LIGHT.getStyleClass(), Theme.DARK.getStyleClass());
 			parent.getStyleClass().add(theme.getStyleClass());
 		}
 	}
 
-	private static void switchTheme(Parent parent) {
+	public static void switchTheme(Parent parent) {
 		parent.getStyleClass().removeAll(Theme.LIGHT.getStyleClass(), Theme.DARK.getStyleClass());
 		parent.getStyleClass().add(currentTheme.getStyleClass());
 	}

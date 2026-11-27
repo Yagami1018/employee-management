@@ -4,6 +4,8 @@ import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
+import javafx.util.StringConverter;
+
 /**
  * Utility class that handles all the internationalization methods for
  * externalizing strings out of source file.
@@ -86,10 +88,25 @@ public final class I18n {
 	 *
 	 * @param idLength
 	 *                     the length of the invalid id.
-	 *
 	 */
 	public static String label(int idLength) {
 		return format("enum.ValidationError.INVALID_ID_FORMAT", idLength);
+	}
+
+	public static <E extends Enum<E>> StringConverter<E> enumConverter() {
+		return new StringConverter<E>() {
+
+			@Override
+			public String toString(E value) {
+				return value == null ? "" : label(value);
+			}
+
+			@Override
+			public E fromString(String arg0) {
+				return null;
+			}
+
+		};
 	}
 
 }
