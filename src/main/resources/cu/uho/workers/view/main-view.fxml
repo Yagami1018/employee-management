@@ -80,7 +80,6 @@
 			<menus>
 				<Menu mnemonicParsing="false" text="%menu.file">
 					<items>
-						/
 						<MenuItem mnemonicParsing="false" text="%menu.file.save" />
 						<MenuItem mnemonicParsing="false" text="%menu.file.load" />
 						<SeparatorMenuItem mnemonicParsing="false" />

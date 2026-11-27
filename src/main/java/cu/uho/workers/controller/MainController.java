@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.model.enums.Category;
+import cu.uho.workers.service.DuplicateWorkerException;
 import cu.uho.workers.service.WorkerService;
 import javafx.application.Platform;
 import javafx.beans.binding.BooleanBinding;
@@ -50,6 +51,25 @@ public class MainController {
 
 	}
 
+	/**
+	 * This method creates the scene graph from the view and and returns it to be
+	 * used for the Stage (Window).
+	 *
+	 * @param service
+	 *                    the worker service that provides the workers list and
+	 *                    methods to query data from it, ensuring that business
+	 *                    logic stays untangled from the controller.
+	 * @return the root node (Parent) containing a hierarchy of children nodes,
+	 *         similar to a DOM (Document Object Model) of a HTML.
+	 * @throws IOException
+	 */
+	public static Parent createView(WorkerService service) throws IOException {
+		FXMLLoader loader = new FXMLLoader(MainController.class.getResource("/cu/uho/workers/view/main-view.fxml"),
+				I18n.getBundle());
+		loader.setControllerFactory(_ -> new MainController(service));
+		return loader.load();
+	}
+
 	private final WorkerService service;
 	private ObservableList<Worker> items = FXCollections.observableArrayList();
 	private FilteredList<Worker> filtered;
@@ -64,6 +84,23 @@ public class MainController {
 		this.service = service;
 	}
 
+	/**
+	 * Method that applies filter to workers against category selection from the
+	 * category filter Combo Box and text entered in the search text field.
+	 */
+	private void applyFilter() {
+		CategoryFilter selected = categoryFilterCB.getSelectionModel().getSelectedItem();
+		Category category = selected == null ? null : selected.category();
+		String text = searchTF.getText() == null ? "" : searchTF.getText().strip().toLowerCase();
+
+		Predicate<Worker> matchesCategory = worker -> worker.getCategory() == category;
+		Predicate<Worker> matchesName = worker -> worker.getName().toLowerCase().contains(text);
+		Predicate<Worker> matchesId = worker -> worker.getId().contains(text);
+
+		filtered.setPredicate(worker -> (category == null || matchesCategory.test(worker))
+				&& (text.isEmpty() || matchesName.or(matchesId).test(worker)));
+	}
+
 	@FXML
 	private void initialize() {
 		setupTable();
@@ -72,6 +109,76 @@ public class MainController {
 		editBtn.disableProperty().bind(noSelection);
 		deleteBtn.disableProperty().bind(noSelection);
 		detailsBtn.disableProperty().bind(noSelection);
+		refresh();
+	}
+
+	private void refresh() {
+		items.setAll(service.getAll());
+		workerTV.refresh();
+	}
+
+	@FXML
+	private void onClose() {
+		if (ControllerHelper.Dialogs.confirm(I18n.get("confirm.close"))) {
+			Platform.exit();
+		}
+	}
+
+	@FXML
+	private void onDark() {
+		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
+	}
+
+	@FXML
+	private void onEnglish() {
+		if (ControllerHelper.switchLanguage(I18n.ENGLISH)) {
+			ControllerHelper.restartWindow(service, workerTV);
+		}
+	}
+
+	@FXML
+	private void onLight() {
+		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.LIGHT);
+	}
+
+	@FXML
+	private void onNew() {
+		openForm(null).ifPresent(w -> {
+			try {
+				service.add(w);
+				refresh();
+			} catch (DuplicateWorkerException e) {
+				ControllerHelper.Dialogs.show(AlertType.ERROR, I18n.format(I18n.label(e.getError()), e.getId()));
+			}
+		});
+	}
+
+	@FXML
+	private void onSpanish() {
+		if (ControllerHelper.switchLanguage(I18n.SPANISH)) {
+			ControllerHelper.restartWindow(service, workerTV);
+		}
+	}
+
+	private Optional<Worker> openForm(Worker toEdit) {
+		try {
+			var loader = new FXMLLoader(getClass().getResource("/cu/uho/workers/view/worker-form.fxml"),
+					I18n.getBundle());
+			Parent root = loader.load();
+			WorkerFormController form = loader.getController();
+			form.setWorker(toEdit);
+
+			var stage = new Stage();
+			stage.setTitle(I18n.get(toEdit == null ? "form.title.add" : "form.title.edit"));
+			stage.initOwner(workerTV.getScene().getWindow());
+			stage.initModality(Modality.WINDOW_MODAL);
+			stage.setScene(new Scene(root));
+			stage.showAndWait();
+			return form.getResult();
+		} catch (IOException e) {
+			ControllerHelper.Dialogs.show(AlertType.ERROR, e.getMessage());
+			return Optional.empty();
+		}
 	}
 
 	/**
@@ -99,23 +206,6 @@ public class MainController {
 	}
 
 	/**
-	 * Method that applies filter to workers against category selection from the
-	 * category filter Combo Box and text entered in the search text field.
-	 */
-	private void applyFilter() {
-		CategoryFilter selected = categoryFilterCB.getSelectionModel().getSelectedItem();
-		Category category = selected == null ? null : selected.category();
-		String text = searchTF.getText() == null ? "" : searchTF.getText().strip().toLowerCase();
-
-		Predicate<Worker> matchesCategory = worker -> worker.getCategory() == category;
-		Predicate<Worker> matchesName = worker -> worker.getName().toLowerCase().contains(text);
-		Predicate<Worker> matchesId = worker -> worker.getId().contains(text);
-
-		filtered.setPredicate(worker -> (category == null || matchesCategory.test(worker))
-				&& (text.isEmpty() || matchesName.or(matchesId).test(worker)));
-	}
-
-	/**
 	 * Setup of the table columns, for each column map to one field of the worker
 	 * base class, wrapping them in ReadOnly(String|Double)Wrappers, used
 	 * setCellFactory to format the average into 2 floating point decimals.
@@ -138,83 +228,6 @@ public class MainController {
 			};
 
 		});
-	}
-
-	/**
-	 * This method creates the scene graph from the view and and returns it to be
-	 * used for the Stage (Window).
-	 *
-	 * @param service
-	 *                    the worker service that provides the workers list and
-	 *                    methods to query data from it, ensuring that business
-	 *                    logic stays untangled from the controller.
-	 * @return the root node (Parent) containing a hierarchy of children nodes,
-	 *         similar to a DOM (Document Object Model) of a HTML.
-	 * @throws IOException
-	 */
-	public static Parent createView(WorkerService service) throws IOException {
-		FXMLLoader loader = new FXMLLoader(MainController.class.getResource("/cu/uho/workers/view/main-view.fxml"),
-				I18n.getBundle());
-		loader.setControllerFactory(_ -> new MainController(service));
-		return loader.load();
-	}
-
-	@FXML
-	private void onEnglish() {
-		if (ControllerHelper.switchLanguage(I18n.ENGLISH)) {
-			ControllerHelper.restartWindow(service, workerTV);
-		}
-	}
-
-	@FXML
-	private void onSpanish() {
-		if (ControllerHelper.switchLanguage(I18n.SPANISH)) {
-			ControllerHelper.restartWindow(service, workerTV);
-		}
-	}
-
-	@FXML
-	private void onClose() {
-		if (ControllerHelper.Dialogs.confirm(I18n.get("confirm.close"))) {
-			Platform.exit();
-		}
-	}
-
-	@FXML
-	private void onLight() {
-		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.LIGHT);
-	}
-
-	@FXML
-	private void onDark() {
-		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
-	}
-
-	@FXML
-	private void onNew() {
-		openForm(null).ifPresent(w -> {
-			
-		});
-	}
-
-	private Optional<Worker> openForm(Worker toEdit) {
-		try {
-			var loader = new FXMLLoader(getClass().getResource("cu.uho.workers.view.worker-form.fxml"),
-					I18n.getBundle());
-			WorkerFormController form = loader.getController();
-			form.setWorker(toEdit);
-
-			var stage = new Stage();
-			stage.setTitle(I18n.get(toEdit == null ? "form.title.add" : "form.title.edit"));
-			stage.initOwner(workerTV.getScene().getWindow());
-			stage.initModality(Modality.WINDOW_MODAL);
-			stage.setScene(new Scene(loader.load()));
-			stage.showAndWait();
-			return form.getResult();
-		} catch (IOException e) {
-			ControllerHelper.Dialogs.show(AlertType.ERROR, e.getMessage());
-			return Optional.empty();
-		}
 	}
 
 }

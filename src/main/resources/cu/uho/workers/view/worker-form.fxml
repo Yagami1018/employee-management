@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox  spacing="12.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@Styles.css" fx:controller="cu.uho.workers.controller.WorkerFormController">
+
+<VBox prefHeight="400.0" prefWidth="400.0" spacing="12.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.WorkerFormController">
     <padding>
         <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
     </padding>
@@ -29,6 +31,13 @@
                 <Label text="Name" GridPane.rowIndex="2" />
                 <TextField GridPane.columnIndex="1" GridPane.rowIndex="2" />
             </children>
+         <rowConstraints>
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+            <RowConstraints />
+         </rowConstraints>
         </GridPane>
         <TitledPane animated="false" collapsible="false" text="Monthly Evaluations" VBox.vgrow="ALWAYS">
             <content>
@@ -67,7 +76,7 @@
                         <Label text="Salary Group" />
                         <Spinner editable="true" prefWidth="80.0" GridPane.columnIndex="1">
                             <valueFactory>
-                                <SpinnerValueFactory.IntegerSpinnerValueFactory min="1" max="17" initialValue="1" />
+                                <SpinnerValueFactory.IntegerSpinnerValueFactory initialValue="1" max="17" min="1" />
                             </valueFactory>
                         </Spinner>
                         <CheckBox mnemonicParsing="false" text="Has Rotating Shifts" GridPane.columnSpan="2" GridPane.rowIndex="1" />
