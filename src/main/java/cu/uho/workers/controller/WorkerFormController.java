@@ -3,8 +3,14 @@ package cu.uho.workers.controller;
 import java.util.Optional;
 
 import cu.uho.workers.i18n.I18n;
+import cu.uho.workers.model.Laborer;
+import cu.uho.workers.model.Manager;
+import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.model.enums.Category;
+import cu.uho.workers.model.enums.Sex;
+import cu.uho.workers.model.enums.ValidationError;
+import cu.uho.workers.model.errors.InvalidWorkerDataException;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -17,6 +23,7 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -59,6 +66,7 @@ public class WorkerFormController {
     public void setWorker(Worker w) {
         if (w == null)
             return;
+        
     }
 
     public Optional<Worker> getResult() {
@@ -74,11 +82,40 @@ public class WorkerFormController {
     }
 
     @FXML
-    private void onAccept(ActionEvent event) {
+    private void onAccept() {
+        var category = categoryCB.getSelectionModel().getSelectedItem();
+        var id = idTF.getText();
+        var name = nameTF.getText();
+        var gender = femaleRB.isSelected() ? Sex.FEMALE : (maleRB.isSelected() ? Sex.MALE : null);
+        var address = addressTF.getText();
+
+        try {
+            Worker w = switch (category) {
+                case LABORER -> new Laborer(id, name, gender, address, salaryGroupSpinner.getValue(),
+                        rotatingShiftsChk.isSelected());
+                case TECHNICIAN -> new Technician(id, name, gender, address, anirMemberChk.isSelected(),
+                        postgraduateStudiesChk.isSelected());
+                case MANAGER ->
+                    new Manager(id, name, gender, address, managedAreaTF.getText(), inCadreReserveChk.isSelected());
+            };
+            evaluations.forEach(w::addEvaluation);
+            result = w;
+            close();
+        } catch (InvalidWorkerDataException e) {
+            if (e.getError() == ValidationError.INVALID_ID_FORMAT) {
+                ControllerHelper.Dialogs.show(AlertType.ERROR, I18n.label(e.getIdLength()));
+            } else {
+                ControllerHelper.Dialogs.show(AlertType.ERROR, I18n.label(e.getError()));
+            }
+        }
     }
 
     @FXML
     private void onCancel() {
+        close();
+    }
+
+    private void close() {
         ((Stage) categoryCB.getScene().getWindow()).close();
     }
 

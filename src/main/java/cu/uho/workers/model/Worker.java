@@ -28,7 +28,7 @@ public abstract sealed class Worker implements Serializable permits Laborer, Tec
 
     public Worker(String id, String name, Sex sex, String address) {
         if (id == null || !id.matches("\\d{11}")) {
-            throw new InvalidWorkerDataException(ValidationError.INVALID_ID_FORMAT);
+            throw new InvalidWorkerDataException(ValidationError.INVALID_ID_FORMAT, id.length());
         }
         if (name == null || name.isBlank()) {
             throw new InvalidWorkerDataException(ValidationError.NAME_REQUIRED);

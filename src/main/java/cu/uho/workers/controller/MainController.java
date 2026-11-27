@@ -30,6 +30,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Alert.AlertType;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.event.ActionEvent;
 
 public class MainController {
 
@@ -142,7 +143,7 @@ public class MainController {
 	}
 
 	@FXML
-	private void onNew() {
+	private void onNewWorker() {
 		openForm(null).ifPresent(w -> {
 			try {
 				service.add(w);
@@ -201,6 +202,7 @@ public class MainController {
 
 		SortedList<Worker> sorted = new SortedList<>(filtered);
 		sorted.comparatorProperty().bind(workerTV.comparatorProperty());
+		workerTV.setItems(sorted);
 
 		categoryFilterCB.valueProperty().addListener((_, _, _) -> applyFilter());
 		searchTF.textProperty().addListener((_, _, _) -> applyFilter());
@@ -229,6 +231,18 @@ public class MainController {
 			};
 
 		});
+	}
+
+	@FXML
+	private void onDeleteWorker(ActionEvent event) {
+	}
+
+	@FXML
+	private void onEditWorker(ActionEvent event) {
+	}
+
+	@FXML
+	private void onDetailsWorker(ActionEvent event) {
 	}
 
 }
