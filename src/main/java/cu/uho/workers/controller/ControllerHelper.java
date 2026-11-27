@@ -74,6 +74,7 @@ public final class ControllerHelper {
 
 		public static Alert createAlert(AlertType type, String msg) {
 			a = new Alert(type, msg);
+			a.getDialogPane().setStyle(currentTheme.getBase());
 			a.setTitle(null);
 			a.setHeaderText(null);
 			return a;
