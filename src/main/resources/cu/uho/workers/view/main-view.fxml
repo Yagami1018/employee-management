@@ -14,7 +14,7 @@
 									<bottom>
 										<HBox alignment="CENTER_RIGHT" prefHeight="25.0" prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
 											<children>
-												<Button fx:id="newBtn" mnemonicParsing="false" text="%button.new" />
+												<Button fx:id="newBtn" mnemonicParsing="false" text="%button.new" onAction="#onNew"/>
 												<Button fx:id="editBtn" mnemonicParsing="false" text="%button.edit" />
 												<Button fx:id="deleteBtn" mnemonicParsing="false" text="%button.delete" />
 												<Button fx:id="detailsBtn" mnemonicParsing="false" text="%button.details" />
@@ -80,6 +80,7 @@
 			<menus>
 				<Menu mnemonicParsing="false" text="%menu.file">
 					<items>
+						/
 						<MenuItem mnemonicParsing="false" text="%menu.file.save" />
 						<MenuItem mnemonicParsing="false" text="%menu.file.load" />
 						<SeparatorMenuItem mnemonicParsing="false" />

@@ -1,6 +1,7 @@
 package cu.uho.workers.controller;
 
 import java.io.IOException;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import cu.uho.workers.i18n.I18n;
@@ -18,12 +19,16 @@ import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Alert.AlertType;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 public class MainController {
 
@@ -183,6 +188,33 @@ public class MainController {
 	@FXML
 	private void onDark() {
 		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
+	}
+
+	@FXML
+	private void onNew() {
+		openForm(null).ifPresent(w -> {
+			
+		});
+	}
+
+	private Optional<Worker> openForm(Worker toEdit) {
+		try {
+			var loader = new FXMLLoader(getClass().getResource("cu.uho.workers.view.worker-form.fxml"),
+					I18n.getBundle());
+			WorkerFormController form = loader.getController();
+			form.setWorker(toEdit);
+
+			var stage = new Stage();
+			stage.setTitle(I18n.get(toEdit == null ? "form.title.add" : "form.title.edit"));
+			stage.initOwner(workerTV.getScene().getWindow());
+			stage.initModality(Modality.WINDOW_MODAL);
+			stage.setScene(new Scene(loader.load()));
+			stage.showAndWait();
+			return form.getResult();
+		} catch (IOException e) {
+			ControllerHelper.Dialogs.show(AlertType.ERROR, e.getMessage());
+			return Optional.empty();
+		}
 	}
 
 }
