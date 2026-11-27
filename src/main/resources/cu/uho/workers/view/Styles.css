@@ -1,0 +1,23 @@
+.root {
+    -light: #cecece;
+    -dark: rgba(60, 63, 65, 255);
+    -brown: #2b2b2b;
+    -gray: #3c3f41;
+    -midgray: #7a7a7a;
+    -lightgray: #a9b7c6;
+}
+
+.ligth-theme {
+    -fx-base: -light;
+}
+
+.dark-theme {
+    -fx-base: -dark;
+    -fx-background: -brown;
+    -fx-control-inner-background: -gray;
+    -fx-text-fill: -lightgray;
+}
+
+.text-field {
+    -fx-prompt-text-fill: -midgray;
+}

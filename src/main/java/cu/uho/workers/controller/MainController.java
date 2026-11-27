@@ -8,6 +8,9 @@ import cu.uho.workers.model.Worker;
 import cu.uho.workers.model.enums.Category;
 import cu.uho.workers.service.WorkerService;
 import javafx.application.Platform;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ReadOnlyDoubleWrapper;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -15,15 +18,18 @@ import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 public class MainController {
 
 	/**
-	 * CategoryFilter record used at the categoryFilterCB as a wrapper for enumerated
-	 * categories, if the wrapped category is null then the value of
+	 * CategoryFilter record used at the categoryFilterCB as a wrapper for
+	 * enumerated categories, if the wrapped category is null then the value of
 	 * categoryFilter is all, using toString for this behavior.
 	 *
 	 * @param category
@@ -42,10 +48,12 @@ public class MainController {
 	private final WorkerService service;
 	private ObservableList<Worker> items = FXCollections.observableArrayList();
 	private FilteredList<Worker> filtered;
-
 	@FXML private TextField searchTF;
 	@FXML private TableView<Worker> workerTV;
 	@FXML private ComboBox<CategoryFilter> categoryFilterCB;
+	@FXML private TableColumn<Worker, String> idCol, nameCol, ageCol, sexCol, addressCol, categoryCol;
+	@FXML private TableColumn<Worker, Number> averageCol;
+	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn;
 
 	private MainController(WorkerService service) {
 		this.service = service;
@@ -53,7 +61,12 @@ public class MainController {
 
 	@FXML
 	private void initialize() {
+		setupTable();
 		setupFilter();
+		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
+		editBtn.disableProperty().bind(noSelection);
+		deleteBtn.disableProperty().bind(noSelection);
+		detailsBtn.disableProperty().bind(noSelection);
 	}
 
 	/**
@@ -98,8 +111,33 @@ public class MainController {
 	}
 
 	/**
+	 * Setup of the table columns, for each column map to one field of the worker
+	 * base class, wrapping them in ReadOnly(String|Double)Wrappers, used
+	 * setCellFactory to format the average into 2 floating point decimals.
+	 */
+	private void setupTable() {
+		idCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getId()));
+		nameCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getName()));
+		ageCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(String.valueOf(w.getValue().getAge())));
+		sexCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(I18n.label(w.getValue().getSex())));
+		addressCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getAddress()));
+		categoryCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(I18n.label(w.getValue().getCategory())));
+		averageCol.setCellValueFactory(w -> new ReadOnlyDoubleWrapper(w.getValue().getAverage()));
+
+		averageCol.setCellFactory(_ -> new TableCell<>() {
+
+			@Override
+			protected void updateItem(Number value, boolean isEmpty) {
+				super.updateItem(value, isEmpty);
+				setText(isEmpty || value == null ? null : "%.2f".formatted(value));
+			};
+
+		});
+	}
+
+	/**
 	 * This method creates the scene graph from the view and and returns it to be
-	 * used for the Stage (Window),
+	 * used for the Stage (Window).
 	 *
 	 * @param service
 	 *                    the worker service that provides the workers list and
@@ -135,6 +173,16 @@ public class MainController {
 		if (ControllerHelper.Dialogs.confirm(I18n.get("confirm.close"))) {
 			Platform.exit();
 		}
+	}
+
+	@FXML
+	private void onLight() {
+		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.LIGHT);
+	}
+
+	@FXML
+	private void onDark() {
+		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
 	}
 
 }

@@ -5,15 +5,18 @@ import java.util.Locale;
 
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.service.WorkerService;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonBar.ButtonData;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 
 public final class ControllerHelper {
+
+	private static Theme currentTheme = Theme.LIGHT;
 
 	private ControllerHelper() {
 	}
@@ -26,9 +29,23 @@ public final class ControllerHelper {
 		return false;
 	}
 
+	public static void switchTheme(Parent parent, Theme theme) {
+		if (currentTheme != theme) {
+			currentTheme = theme;
+			parent.getStyleClass().removeAll(Theme.LIGHT.getStyleClass(), Theme.DARK.getStyleClass());
+			parent.getStyleClass().add(theme.getStyleClass());
+		}
+	}
+
+	private static void switchTheme(Parent parent) {
+		parent.getStyleClass().removeAll(Theme.LIGHT.getStyleClass(), Theme.DARK.getStyleClass());
+		parent.getStyleClass().add(currentTheme.getStyleClass());
+	}
+
 	public static void restartWindow(WorkerService service, TableView<?> tv) {
 		try {
 			var scene = new Scene(MainController.createView(service));
+			switchTheme(scene.getRoot());
 			var stage = ((Stage) tv.getScene().getWindow());
 			stage.setTitle(I18n.get("app.title"));
 			stage.setScene(scene);
