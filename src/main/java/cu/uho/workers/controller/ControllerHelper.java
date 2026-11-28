@@ -51,6 +51,14 @@ public final class ControllerHelper {
 		}
 	}
 
+	public static String line(String labelKey, Object value) {
+		return I18n.get(labelKey) + ": " + value;
+	}
+
+	public static String yesNo(boolean bool) {
+		return I18n.get(bool ? "answer.yes" : "answer.no");
+	}
+
 	private ControllerHelper() {
 	}
 

@@ -24,11 +24,12 @@ public class WorkerService {
 		return Collections.unmodifiableList(workers);
 	}
 
-	public void add(Worker w) throws DuplicateWorkerException {
-		if (workers.contains(w)) {
-			throw new DuplicateWorkerException(ValidationError.DUPLICATED_WORKER_ID, w.getId());
+	public void add(Worker worker) throws DuplicateWorkerException {
+		boolean hasDuplicatedId = workers.stream().map(Worker::getId).anyMatch(w -> w.equals(worker.getId()));
+		if (hasDuplicatedId) {
+			throw new DuplicateWorkerException(ValidationError.DUPLICATED_WORKER_ID, worker.getId());
 		}
-		workers.add(w);
+		workers.add(worker);
 	}
 
 	public void replace(Worker oldWorker, Worker newWorker) {

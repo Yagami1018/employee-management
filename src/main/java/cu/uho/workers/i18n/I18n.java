@@ -70,6 +70,10 @@ public final class I18n {
 		return new MessageFormat(get(key), locale).format(args);
 	}
 
+	public static String decimal(double num, int digits) {
+		return String.format(locale, "%." + digits + "f", num);
+	}
+
 	/**
 	 * Another form of getString for acceding to enumerated string values
 	 *

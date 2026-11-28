@@ -1,6 +1,10 @@
 package cu.uho.workers.controller;
 
+import static cu.uho.workers.controller.ControllerHelper.*;
 import cu.uho.workers.i18n.I18n;
+import cu.uho.workers.model.Laborer;
+import cu.uho.workers.model.Manager;
+import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.model.enums.Category;
 import cu.uho.workers.service.DuplicateWorkerException;
@@ -101,26 +105,26 @@ public class MainController {
 
 	@FXML
 	private void onClose() {
-		if (ControllerHelper.Dialogs.confirm(I18n.get("confirm.close"))) {
+		if (Dialogs.confirm(I18n.get("confirm.close"))) {
 			Platform.exit();
 		}
 	}
 
 	@FXML
 	private void onDark() {
-		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
+		switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
 	}
 
 	@FXML
 	private void onEnglish() {
-		if (ControllerHelper.switchLanguage(I18n.ENGLISH)) {
-			ControllerHelper.restartWindow(service, workerTV);
+		if (switchLanguage(I18n.ENGLISH)) {
+			restartWindow(service, workerTV);
 		}
 	}
 
 	@FXML
 	private void onLight() {
-		ControllerHelper.switchTheme(workerTV.getScene().getRoot(), Theme.LIGHT);
+		switchTheme(workerTV.getScene().getRoot(), Theme.LIGHT);
 	}
 
 	@FXML
@@ -130,15 +134,15 @@ public class MainController {
 				service.add(w);
 				refresh();
 			} catch (DuplicateWorkerException e) {
-				ControllerHelper.Dialogs.show(AlertType.ERROR, I18n.format(I18n.label(e.getError()), e.getId()));
+				Dialogs.show(AlertType.ERROR, I18n.format("enum.ValidationError.DUPLICATED_WORKER_ID", e.getId()));
 			}
 		});
 	}
 
 	@FXML
 	private void onSpanish() {
-		if (ControllerHelper.switchLanguage(I18n.SPANISH)) {
-			ControllerHelper.restartWindow(service, workerTV);
+		if (switchLanguage(I18n.SPANISH)) {
+			restartWindow(service, workerTV);
 		}
 	}
 
@@ -147,7 +151,7 @@ public class MainController {
 			var loader = new FXMLLoader(getClass().getResource("/cu/uho/workers/view/worker-form.fxml"),
 					I18n.getBundle());
 			Parent root = loader.load();
-			ControllerHelper.switchTheme(root);
+			switchTheme(root);
 			WorkerFormController form = loader.getController();
 			form.setWorker(toEdit);
 
@@ -159,7 +163,7 @@ public class MainController {
 			stage.showAndWait();
 			return form.getResult();
 		} catch (IOException e) {
-			ControllerHelper.Dialogs.show(AlertType.ERROR, e.getMessage());
+			Dialogs.show(AlertType.ERROR, e.getMessage());
 			return Optional.empty();
 		}
 	}
@@ -206,9 +210,9 @@ public class MainController {
 		averageCol.setCellFactory(_ -> new TableCell<>() {
 
 			@Override
-			protected void updateItem(Number value, boolean isEmpty) {
-				super.updateItem(value, isEmpty);
-				setText(isEmpty || value == null ? null : "%.2f".formatted(value));
+			protected void updateItem(Number v, boolean isEmpty) {
+				super.updateItem(v, isEmpty);
+				setText(isEmpty || v == null ? null : I18n.decimal(v.doubleValue(), 2));
 			};
 
 		});
@@ -216,7 +220,7 @@ public class MainController {
 
 	@FXML
 	private void onDeleteWorker(ActionEvent event) {
-		if (!ControllerHelper.Dialogs.confirm(I18n.get("confirm.deletion"))) {
+		if (!Dialogs.confirm(I18n.get("confirm.deletion"))) {
 			return;
 		}
 		var selected = workerTV.getSelectionModel().getSelectedItem();
@@ -234,7 +238,27 @@ public class MainController {
 	}
 
 	@FXML
-	private void onDetailsWorker(ActionEvent event) {
+	private void onDetailsWorker() {
+		Worker w = workerTV.getSelectionModel().getSelectedItem();
+		String specific = switch (w) {
+			case Laborer l -> line("details.salaryGroup", l.getSalaryGroup()) + "\n"
+					+ line("details.rotatingShifts", yesNo(l.hasRotatingShifts()));
+			case Technician t -> line("details.anirMember", yesNo(t.isAnirMember())) + "\n"
+					+ line("details.postgraduateStudies", yesNo(t.hasPostGraduateStudies()));
+			case Manager m -> line("details.managedArea", m.getManagedArea()) + "\n"
+					+ line("details.cadreReserve", m.isInCadreReserve());
+		};
+		String text = String.join("\n",
+				line("table.col.id", w.getId()),
+				line("table.col.name", w.getName()),
+				line("table.col.sex", I18n.label(w.getSex())),
+				line("table.col.age", w.getAge()),
+				line("table.col.address", w.getAddress()),
+				line("table.col.category", I18n.label(w.getCategory())),
+				specific,
+				line("details.evaluations", w.getEvaluations()),
+				line("table.col.average", I18n.decimal(w.getAverage(), 2)));
+		Dialogs.show(AlertType.INFORMATION, text);
 	}
 
 	/**
