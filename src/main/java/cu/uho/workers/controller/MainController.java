@@ -1,14 +1,13 @@
 package cu.uho.workers.controller;
 
-import java.io.IOException;
-import java.util.Optional;
-import java.util.function.Predicate;
-
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.model.enums.Category;
 import cu.uho.workers.service.DuplicateWorkerException;
 import cu.uho.workers.service.WorkerService;
+import java.io.IOException;
+import java.util.Optional;
+import java.util.function.Predicate;
 import javafx.application.Platform;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ReadOnlyDoubleWrapper;
@@ -17,40 +16,22 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Alert.AlertType;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.event.ActionEvent;
 
 public class MainController {
-
-	/**
-	 * CategoryFilter record used at the categoryFilterCB as a wrapper for
-	 * enumerated categories, if the wrapped category is null then the value of
-	 * categoryFilter is all, using toString for this behavior.
-	 *
-	 * @param category
-	 *                     the category to be wrapped, if its null then the bundle
-	 *                     will provide a name.
-	 */
-	private record CategoryFilter(Category category) {
-
-		@Override
-		public String toString() {
-			return category == null ? I18n.get("combobox.category.all") : I18n.label(category);
-		}
-
-	}
 
 	/**
 	 * This method creates the scene graph from the view and and returns it to be
@@ -235,14 +216,43 @@ public class MainController {
 
 	@FXML
 	private void onDeleteWorker(ActionEvent event) {
+		if (!ControllerHelper.Dialogs.confirm(I18n.get("confirm.deletion"))) {
+			return;
+		}
+		var selected = workerTV.getSelectionModel().getSelectedItem();
+		service.remove(selected);
+		refresh();
 	}
 
 	@FXML
-	private void onEditWorker(ActionEvent event) {
+	private void onEditWorker() {
+		Worker oldWorker = workerTV.getSelectionModel().getSelectedItem();
+		openForm(oldWorker).ifPresent(newWorker -> {
+			service.replace(oldWorker, newWorker);
+			refresh();
+		});
 	}
 
 	@FXML
 	private void onDetailsWorker(ActionEvent event) {
+	}
+
+	/**
+	 * CategoryFilter record used at the categoryFilterCB as a wrapper for
+	 * enumerated categories, if the wrapped category is null then the value of
+	 * categoryFilter is all, using toString for this behavior.
+	 *
+	 * @param category
+	 *                     the category to be wrapped, if its null then the bundle
+	 *                     will provide a name.
+	 */
+	private record CategoryFilter(Category category) {
+
+		@Override
+		public String toString() {
+			return category == null ? I18n.get("combobox.category.all") : I18n.label(category);
+		}
+
 	}
 
 }

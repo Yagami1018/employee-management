@@ -18,9 +18,6 @@ public final class ControllerHelper {
 
 	private static Theme currentTheme = Theme.LIGHT;
 
-	private ControllerHelper() {
-	}
-
 	public static boolean switchLanguage(Locale locale) {
 		if (I18n.getLocale() != locale) {
 			I18n.setLocale(locale);
@@ -54,6 +51,9 @@ public final class ControllerHelper {
 		}
 	}
 
+	private ControllerHelper() {
+	}
+
 	public static class Dialogs {
 
 		private static Alert a;
@@ -72,7 +72,7 @@ public final class ControllerHelper {
 			return createAlert(AlertType.CONFIRMATION, prompt, yes, no).showAndWait().filter(b -> b == yes).isPresent();
 		}
 
-		public static Alert createAlert(AlertType type, String msg) {
+		private static Alert createAlert(AlertType type, String msg) {
 			a = new Alert(type, msg);
 			a.getDialogPane().setStyle(currentTheme.getBase());
 			a.setTitle(null);
@@ -80,7 +80,7 @@ public final class ControllerHelper {
 			return a;
 		}
 
-		public static Alert createAlert(AlertType type, String msg, ButtonType btn1, ButtonType btn2) {
+		private static Alert createAlert(AlertType type, String msg, ButtonType btn1, ButtonType btn2) {
 			createAlert(type, msg);
 			a.getButtonTypes().setAll(btn1, btn2);
 			return a;
