@@ -3,14 +3,14 @@ package cu.uho.workers.controller;
 import java.util.Optional;
 
 import cu.uho.workers.i18n.I18n;
+import cu.uho.workers.model.Category;
+import cu.uho.workers.model.InvalidWorkerDataException;
 import cu.uho.workers.model.Laborer;
 import cu.uho.workers.model.Manager;
+import cu.uho.workers.model.Sex;
 import cu.uho.workers.model.Technician;
+import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
-import cu.uho.workers.model.enums.Category;
-import cu.uho.workers.model.enums.Sex;
-import cu.uho.workers.model.enums.ValidationError;
-import cu.uho.workers.model.errors.InvalidWorkerDataException;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;

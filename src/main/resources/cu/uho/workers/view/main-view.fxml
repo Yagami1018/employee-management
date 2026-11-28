@@ -80,8 +80,8 @@
 			<menus>
 				<Menu mnemonicParsing="false" text="%menu.file">
 					<items>
-						<MenuItem mnemonicParsing="false" text="%menu.file.save" />
-						<MenuItem mnemonicParsing="false" text="%menu.file.load" />
+						<MenuItem fx:id="saveMI" mnemonicParsing="false" text="%menu.file.save" onAction="#onSave" />
+						<MenuItem mnemonicParsing="false" text="%menu.file.load" onAction="#onLoad" />
 						<SeparatorMenuItem mnemonicParsing="false" />
 						<MenuItem mnemonicParsing="false" text="%menu.file.close" onAction="#onClose" />
 					</items>

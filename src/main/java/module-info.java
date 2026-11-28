@@ -1,4 +1,5 @@
 module cu.uho.workers {
+
     requires javafx.controls;
     requires javafx.fxml;
     requires transitive javafx.graphics;
@@ -6,4 +7,5 @@ module cu.uho.workers {
     opens cu.uho.workers.controller to javafx.fxml;
 
     exports cu.uho.workers;
+
 }

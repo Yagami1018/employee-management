@@ -1,6 +1,6 @@
 package cu.uho.workers.service;
 
-import cu.uho.workers.model.enums.ValidationError;
+import cu.uho.workers.model.ValidationError;
 
 public class DuplicateWorkerException extends Exception {
 

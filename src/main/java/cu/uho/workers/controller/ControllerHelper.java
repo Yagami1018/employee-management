@@ -1,5 +1,6 @@
 package cu.uho.workers.controller;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -11,12 +12,15 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.TableView;
+import javafx.stage.FileChooser;
+import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 public final class ControllerHelper {
 
 	private static Theme currentTheme = Theme.LIGHT;
+	private static Window window;
 
 	public static boolean switchLanguage(Locale locale) {
 		if (I18n.getLocale() != locale) {
@@ -24,6 +28,19 @@ public final class ControllerHelper {
 			return true;
 		}
 		return false;
+	}
+
+	public static File chooseFile(boolean forSaving) {
+		FileChooser fc = new FileChooser();
+		fc.setTitle(I18n.get(forSaving ? "file.save.title" : "file.load.title"));
+		fc.getExtensionFilters().add(new ExtensionFilter(I18n.get("file.filter"), "*.dat"));
+		return forSaving ? fc.showSaveDialog(window) : fc.showOpenDialog(window);
+	}
+
+	/// @param window
+	///                   the window to set
+	public static void setWindow(Window window) {
+		ControllerHelper.window = window;
 	}
 
 	public static void switchTheme(Parent parent, Theme theme) {
@@ -39,11 +56,11 @@ public final class ControllerHelper {
 		parent.getStyleClass().add(currentTheme.getStyleClass());
 	}
 
-	public static void restartWindow(WorkerService service, TableView<?> tv) {
+	public static void reloadWindow(WorkerService service) {
 		try {
 			var scene = new Scene(MainController.createView(service));
 			switchTheme(scene.getRoot());
-			var stage = ((Stage) tv.getScene().getWindow());
+			var stage = ((Stage) window);
 			stage.setTitle(I18n.get("app.title"));
 			stage.setScene(scene);
 		} catch (IOException e) {

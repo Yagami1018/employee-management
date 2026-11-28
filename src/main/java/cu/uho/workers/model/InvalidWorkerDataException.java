@@ -1,6 +1,4 @@
-package cu.uho.workers.model.errors;
-
-import cu.uho.workers.model.enums.ValidationError;
+package cu.uho.workers.model;
 
 public class InvalidWorkerDataException extends IllegalArgumentException {
 

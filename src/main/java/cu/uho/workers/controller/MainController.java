@@ -1,17 +1,25 @@
 package cu.uho.workers.controller;
 
-import static cu.uho.workers.controller.ControllerHelper.*;
+import static cu.uho.workers.controller.ControllerHelper.chooseFile;
+import static cu.uho.workers.controller.ControllerHelper.line;
+import static cu.uho.workers.controller.ControllerHelper.reloadWindow;
+import static cu.uho.workers.controller.ControllerHelper.switchLanguage;
+import static cu.uho.workers.controller.ControllerHelper.switchTheme;
+import static cu.uho.workers.controller.ControllerHelper.yesNo;
+
+import java.io.IOException;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+import cu.uho.workers.controller.ControllerHelper.Dialogs;
 import cu.uho.workers.i18n.I18n;
+import cu.uho.workers.model.Category;
 import cu.uho.workers.model.Laborer;
 import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.Worker;
-import cu.uho.workers.model.enums.Category;
 import cu.uho.workers.service.DuplicateWorkerException;
 import cu.uho.workers.service.WorkerService;
-import java.io.IOException;
-import java.util.Optional;
-import java.util.function.Predicate;
 import javafx.application.Platform;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ReadOnlyDoubleWrapper;
@@ -28,6 +36,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -59,6 +68,7 @@ public class MainController {
 	private final WorkerService service;
 	private ObservableList<Worker> items = FXCollections.observableArrayList();
 	private FilteredList<Worker> filtered;
+	@FXML private MenuItem saveMI;
 	@FXML private TextField searchTF;
 	@FXML private TableView<Worker> workerTV;
 	@FXML private ComboBox<CategoryFilter> categoryFilterCB;
@@ -112,13 +122,14 @@ public class MainController {
 
 	@FXML
 	private void onDark() {
+		// setWindow(workerTV.getScene().getWindow());
 		switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
 	}
 
 	@FXML
 	private void onEnglish() {
 		if (switchLanguage(I18n.ENGLISH)) {
-			restartWindow(service, workerTV);
+			reloadWindow(service);
 		}
 	}
 
@@ -142,7 +153,7 @@ public class MainController {
 	@FXML
 	private void onSpanish() {
 		if (switchLanguage(I18n.SPANISH)) {
-			restartWindow(service, workerTV);
+			reloadWindow(service);
 		}
 	}
 
@@ -277,6 +288,27 @@ public class MainController {
 			return category == null ? I18n.get("combobox.category.all") : I18n.label(category);
 		}
 
+	}
+
+	@FXML
+	private void onSave(ActionEvent event) {
+		var f = chooseFile(true);
+		try {
+			service.save(f.toPath());
+		} catch (IOException e) {
+			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
+		}
+	}
+
+	@FXML
+	private void onLoad(ActionEvent event) {
+		var f = chooseFile(false);
+		try {
+			service.load(f.toPath());
+			refresh();
+		} catch (IOException | ClassNotFoundException e) {
+			Dialogs.show(AlertType.ERROR, e.getMessage());
+		}
 	}
 
 }

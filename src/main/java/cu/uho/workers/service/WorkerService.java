@@ -1,15 +1,33 @@
 package cu.uho.workers.service;
 
+import java.io.IOException;
+import java.io.ObjectInputFilter;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import cu.uho.workers.i18n.I18n;
+import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
-import cu.uho.workers.model.enums.ValidationError;
 
 public class WorkerService {
 
+	private static final ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(
+			"cu.uho.workers.model.*;java.util.ArrayList;java.lang.Object;"
+					+ "java.lang.Number;java.lang.Double;java.lang.Enum;!*");
 	private final List<Worker> workers = new ArrayList<>();
+
+	public void add(Worker worker) throws DuplicateWorkerException {
+		boolean hasDuplicatedId = workers.stream().map(Worker::getId).anyMatch(w -> w.equals(worker.getId()));
+		if (hasDuplicatedId) {
+			throw new DuplicateWorkerException(ValidationError.DUPLICATED_WORKER_ID, worker.getId());
+		}
+		workers.add(worker);
+	}
 
 	// #region CRUD
 	/**
@@ -24,13 +42,10 @@ public class WorkerService {
 		return Collections.unmodifiableList(workers);
 	}
 
-	public void add(Worker worker) throws DuplicateWorkerException {
-		boolean hasDuplicatedId = workers.stream().map(Worker::getId).anyMatch(w -> w.equals(worker.getId()));
-		if (hasDuplicatedId) {
-			throw new DuplicateWorkerException(ValidationError.DUPLICATED_WORKER_ID, worker.getId());
-		}
-		workers.add(worker);
+	public void remove(Worker w) {
+		workers.remove(w);
 	}
+	// #endregion CRUD
 
 	public void replace(Worker oldWorker, Worker newWorker) {
 		int i = workers.indexOf(oldWorker);
@@ -39,9 +54,34 @@ public class WorkerService {
 		}
 	}
 
-	public void remove(Worker w) {
-		workers.remove(w);
+	// #region Serialization
+	public void save(Path path) throws IOException {
+		if (!path.toString().endsWith(".dat")) {
+			path = Path.of(path.toString() + ".dat");
+		}
+		try (var out = new ObjectOutputStream(Files.newOutputStream(path))) {
+			out.writeObject(new ArrayList<>(workers));
+		}
 	}
-	// #endregion CRUD
+
+	public void load(Path path) throws IOException, ClassNotFoundException {
+		List<Worker> loaded = new ArrayList<>();
+		var inputError = I18n.get("error.file.invalidContent");
+		try (var in = new ObjectInputStream(Files.newInputStream(path))) {
+			in.setObjectInputFilter(filter);
+			if (!(in.readObject() instanceof List<?> content)) {
+				throw new IOException(inputError);
+			}
+			for (Object element : content) {
+				if (!(element instanceof Worker w)) {
+					throw new IOException(inputError);
+				}
+				loaded.add(w);
+			}
+		}
+		workers.clear();
+		workers.addAll(loaded);
+	}
+	// #endregion Serialization
 
 }
