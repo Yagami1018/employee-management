@@ -9,7 +9,9 @@ import static cu.uho.workers.controller.ControllerHelper.yesNo;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.StringJoiner;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import cu.uho.workers.controller.ControllerHelper.Dialogs;
 import cu.uho.workers.i18n.I18n;
@@ -309,6 +311,19 @@ public class MainController {
 		} catch (IOException | ClassNotFoundException e) {
 			Dialogs.show(AlertType.ERROR, e.getMessage());
 		}
+	}
+
+	@FXML
+	private void onAbout() {
+		var authors = String.join("\n", "\nHector Alejandro Cuza Leyva", "Thomas", "Alberto");
+		var text = String.join("\n",
+				line("help.about.description.key", I18n.get("help.about.description.value")),
+				"Java: 25 LTS",
+				"JavaFX: 25",
+				"Version: 1.0\n",
+				line("help.about.authors", authors),
+				"\nCuba, UHO Oscar Lucero Moya");
+		Dialogs.show(AlertType.INFORMATION, text);
 	}
 
 }
