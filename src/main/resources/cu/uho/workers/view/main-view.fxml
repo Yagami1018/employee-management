@@ -81,6 +81,7 @@
 				<Menu mnemonicParsing="false" text="%menu.file">
 					<items>
 						<MenuItem fx:id="saveMI" mnemonicParsing="false" text="%menu.file.save" onAction="#onSave" />
+						<MenuItem fx:id="saveAsMI" mnemonicParsing="false" text="%menu.file.saveAs" onAction="#onSaveAs" />
 						<MenuItem mnemonicParsing="false" text="%menu.file.load" onAction="#onLoad" />
 						<SeparatorMenuItem mnemonicParsing="false" />
 						<MenuItem mnemonicParsing="false" text="%menu.file.close" onAction="#onClose" />

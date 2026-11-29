@@ -16,6 +16,7 @@ import cu.uho.workers.model.Worker;
 
 public class WorkerService {
 
+	private static Path opened;
 	private static final ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(
 			"cu.uho.workers.model.*;java.util.ArrayList;java.lang.Object;"
 					+ "java.lang.Number;java.lang.Double;java.lang.Enum;!*");
@@ -62,6 +63,13 @@ public class WorkerService {
 		try (var out = new ObjectOutputStream(Files.newOutputStream(path))) {
 			out.writeObject(new ArrayList<>(workers));
 		}
+		opened = path;
+	}
+
+	public void save() throws IOException {
+		try (var out = new ObjectOutputStream(Files.newOutputStream(opened))) {
+			out.writeObject(new ArrayList<>(workers));
+		}
 	}
 
 	public void load(Path path) throws IOException, ClassNotFoundException {
@@ -81,6 +89,7 @@ public class WorkerService {
 		}
 		workers.clear();
 		workers.addAll(loaded);
+		opened = path;
 	}
 	// #endregion Serialization
 

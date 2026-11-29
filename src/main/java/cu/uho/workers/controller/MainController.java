@@ -7,11 +7,10 @@ import static cu.uho.workers.controller.ControllerHelper.switchLanguage;
 import static cu.uho.workers.controller.ControllerHelper.switchTheme;
 import static cu.uho.workers.controller.ControllerHelper.yesNo;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
-import java.util.StringJoiner;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import cu.uho.workers.controller.ControllerHelper.Dialogs;
 import cu.uho.workers.i18n.I18n;
@@ -23,10 +22,16 @@ import cu.uho.workers.model.Worker;
 import cu.uho.workers.service.DuplicateWorkerException;
 import cu.uho.workers.service.WorkerService;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyDoubleWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
@@ -70,7 +75,9 @@ public class MainController {
 	private final WorkerService service;
 	private ObservableList<Worker> items = FXCollections.observableArrayList();
 	private FilteredList<Worker> filtered;
-	@FXML private MenuItem saveMI;
+	private BooleanProperty modified = new SimpleBooleanProperty(false);
+	private ObjectProperty<File> currentFile = new SimpleObjectProperty<>(null);
+	@FXML private MenuItem saveMI, saveAsMI;
 	@FXML private TextField searchTF;
 	@FXML private TableView<Worker> workerTV;
 	@FXML private ComboBox<CategoryFilter> categoryFilterCB;
@@ -104,6 +111,9 @@ public class MainController {
 		setupTable();
 		setupFilter();
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
+		items.addListener((ListChangeListener<Worker>) c -> modified.set(true));
+		saveMI.disableProperty().bind(currentFile.isNull().or(Bindings.isEmpty(items)).or(modified.not()));
+		saveAsMI.disableProperty().bind(Bindings.isEmpty(items));
 		editBtn.disableProperty().bind(noSelection);
 		deleteBtn.disableProperty().bind(noSelection);
 		detailsBtn.disableProperty().bind(noSelection);
@@ -117,14 +127,16 @@ public class MainController {
 
 	@FXML
 	private void onClose() {
-		if (Dialogs.confirm(I18n.get("confirm.close"))) {
-			Platform.exit();
+		if (modified.get()) {
+			if (!Dialogs.confirm(I18n.get("confirm.close"))) {
+				return;
+			}
 		}
+		Platform.exit();
 	}
 
 	@FXML
 	private void onDark() {
-		// setWindow(workerTV.getScene().getWindow());
 		switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
 	}
 
@@ -293,21 +305,41 @@ public class MainController {
 	}
 
 	@FXML
-	private void onSave(ActionEvent event) {
-		var f = chooseFile(true);
+	private void onSave() {
 		try {
-			service.save(f.toPath());
+			service.save();
+			modified.set(false);
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
 		}
 	}
 
 	@FXML
-	private void onLoad(ActionEvent event) {
+	private void onSaveAs(ActionEvent event) {
+		var f = chooseFile(true);
+		if (f == null) {
+			return;
+		}
+		try {
+			service.save(f.toPath());
+			modified.set(false);
+			currentFile.set(f);
+		} catch (IOException e) {
+			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
+		}
+	}
+
+	@FXML
+	private void onLoad() {
 		var f = chooseFile(false);
+		if (f == null) {
+			return;
+		}
 		try {
 			service.load(f.toPath());
 			refresh();
+			modified.set(false);
+			currentFile.set(f);
 		} catch (IOException | ClassNotFoundException e) {
 			Dialogs.show(AlertType.ERROR, e.getMessage());
 		}
