@@ -101,7 +101,7 @@
 											<HBox spacing="10.0">
 												<children>
 													<Label text="%query.rank.worker" />
-													<ComboBox prefWidth="150.0" />
+													<ComboBox fx:id="workersCB" prefWidth="150.0" />
 													<Button mnemonicParsing="false" text="%query.rank.show" onAction="#onShowRank" />
 												</children>
 											</HBox>

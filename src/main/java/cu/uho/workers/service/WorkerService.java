@@ -9,7 +9,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.OptionalDouble;
 
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Laborer;
@@ -99,6 +98,7 @@ public class WorkerService {
 	}
 	// #endregion Serialization
 
+	// #region predefined queries
 	public int laborersAgeAverageQuery(int selectedGroup) {
 		return (int) workers.stream().filter(Laborer.class::isInstance).map(Laborer.class::cast)
 				.filter(l -> l.getSalaryGroup() == selectedGroup).mapToInt(Worker::getAge).average().orElse(0.0);
@@ -109,4 +109,14 @@ public class WorkerService {
 				.filter(Laborer::hasRotatingShifts).count();
 	}
 
+	public int workersRankingQuery(Worker w) {
+		return 1 + (int) workers.stream().filter(o -> o.getClass() == w.getClass()).mapToDouble(Worker::getAverage)
+				.filter(o -> o > w.getAverage()).count();
+	}
+
+	public int workersSameCategoryCount(Worker w) {
+		return (int) workers.stream().filter(o -> o.getClass() == w.getClass()).count();
+	}
+
+	// //#endregion predefined queries
 }

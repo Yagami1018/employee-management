@@ -52,6 +52,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 public class MainController {
 
@@ -90,6 +91,7 @@ public class MainController {
 	@FXML private Label workersRankResultLbl, anirAverageResultLbl, managersCadreReserveResultLbl;
 	@FXML private TableView<Manager> managerTV;
 	@FXML private TableColumn<Manager, String> managersCol, managedAreasCol;
+	@FXML private ComboBox<Worker> workersCB;
 	@FXML private Spinner<Integer> ageGroupSpinner;
 
 	private MainController(WorkerService service) {
@@ -117,6 +119,7 @@ public class MainController {
 	private void initialize() {
 		setupTable();
 		setupFilter();
+		setupQueries();
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
 		items.addListener((ListChangeListener<Worker>) c -> modified.set(true));
 		saveMI.disableProperty().bind(currentFile.isNull().or(Bindings.isEmpty(items)).or(modified.not()));
@@ -224,6 +227,23 @@ public class MainController {
 
 		categoryFilterCB.valueProperty().addListener((_, _, _) -> applyFilter());
 		searchTF.textProperty().addListener((_, _, _) -> applyFilter());
+	}
+
+	private void setupQueries() {
+		workersCB.setItems(items);
+		workersCB.setConverter(new StringConverter<Worker>() {
+
+			@Override
+			public Worker fromString(String string) {
+				return null;
+			}
+
+			@Override
+			public String toString(Worker w) {
+				return w == null ? "" : String.format("%s (%s)", w.getName(), w.getId());
+			}
+
+		});
 	}
 
 	/**
@@ -388,6 +408,16 @@ public class MainController {
 
 	@FXML
 	private void onShowRank() {
+		Worker w = workersCB.getSelectionModel().getSelectedItem();
+		if (w == null) {
+			workersRankResultLbl.setText(I18n.get("result.rank.select"));
+			return;
+		}
+		int ranking = service.workersRankingQuery(w);
+		int categorySize = service.workersSameCategoryCount(w);
+		workersRankResultLbl
+				.setText(I18n.format("result.rank", ranking, categorySize, I18n.label(w.getCategory()).toLowerCase(),
+						w.getAverage()));
 	}
 
 	@FXML
