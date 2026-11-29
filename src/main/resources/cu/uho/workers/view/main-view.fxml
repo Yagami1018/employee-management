@@ -63,14 +63,14 @@
 				<ScrollPane fitToWidth="true">
 					<Accordion>
 						<panes>
-							<TitledPane text="Promedio de edad de obreros por grupo salarial">
+							<TitledPane text="%query.age.title">
 								<VBox spacing="8.0">
 									<children>
 										<HBox alignment="CENTER_LEFT" spacing="10.0">
 											<children>
-												<Label text="Group:" />
+												<Label text="%query.age.group" />
 												<Spinner />
-												<Button mnemonicParsing="false" text="Button" />
+												<Button mnemonicParsing="false" text="%query.calculate" onAction="#onCalculateAge" />
 											</children>
 										</HBox>
 										<Label fx:id="workersAgeResultLbl" wrapText="true" />
@@ -80,25 +80,25 @@
 									</padding>
 								</VBox>
 							</TitledPane>
-							<TitledPane text="Obreros en turnos rotativos">
+							<TitledPane text="%query.shifts.title">
 								<content>
 									<VBox>
 										<children>
-											<Button mnemonicParsing="false" text="Count" />
+											<Button mnemonicParsing="false" text="%query.count" onAction="#onCountShifts" />
 											<Label fx:id="shiftsResultLbl" wrapText="true" />
 										</children>
 									</VBox>
 								</content>
 							</TitledPane>
-							<TitledPane text="Escalafón de un trabajador en su categoría">
+							<TitledPane text="%query.rank.title">
 								<content>
 									<VBox spacing="8.0">
 										<children>
 											<HBox spacing="10.0">
 												<children>
-													<Label text="Worker" />
+													<Label text="%query.rank.worker" />
 													<ComboBox prefWidth="150.0" />
-													<Button mnemonicParsing="false" text="Show Rank" />
+													<Button mnemonicParsing="false" text="%query.rank.show" onAction="#onShowRank" />
 												</children>
 											</HBox>
 											<Label fx:id="workersRankResultLbl" wrapText="true" />
@@ -109,26 +109,26 @@
 									</VBox>
 								</content>
 							</TitledPane>
-							<TitledPane layoutX="10.0" layoutY="62.0" text="Promedio de evaluaciones de técnicos de la ANIR">
+							<TitledPane text="%query.anir.title">
 								<content>
 									<VBox>
 										<children>
-											<Button mnemonicParsing="false" text="Calculate" />
+											<Button mnemonicParsing="false" text="%query.calculate" onAction="#onCalculateAverageANIR" />
 											<Label fx:id="anirAverageResultLbl" wrapText="true" />
 										</children>
 									</VBox>
 								</content>
 							</TitledPane>
-							<TitledPane layoutX="10.0" layoutY="62.0" text="Directivos en la reserva de cuadros">
+							<TitledPane text="%query.reserve.title">
 								<content>
 									<VBox>
 										<children>
-											<Button mnemonicParsing="false" text="Consult" />
+											<Button mnemonicParsing="false" text="%query.consult" onAction="#onConsultReserveManagers" />
 											<Label fx:id="managersCadreReserveResultLbl" wrapText="true" />
-											<TableView managed="false" maxHeight="-Infinity" maxWidth="-Infinity" visible="false">
+											<TableView fx:id="managerTV" managed="false" maxHeight="-Infinity" maxWidth="-Infinity" visible="false">
 												<columns>
-													<TableColumn editable="false" prefWidth="116.0" text="Managers" />
-													<TableColumn editable="false" minWidth="0.0" prefWidth="131.0" text="Managed Area" />
+													<TableColumn fx:id="managersCol" editable="false" prefWidth="116.0" text="%manager.col.name" />
+													<TableColumn fx:id="managedAreasCol" editable="false" minWidth="0.0" prefWidth="131.0" text="%manager.col.managed" />
 												</columns>
 											</TableView>
 										</children>

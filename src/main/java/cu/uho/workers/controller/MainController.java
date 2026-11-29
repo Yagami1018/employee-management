@@ -85,7 +85,10 @@ public class MainController {
 	@FXML private TableColumn<Worker, String> idCol, nameCol, ageCol, sexCol, addressCol, categoryCol;
 	@FXML private TableColumn<Worker, Number> averageCol;
 	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn;
-	@FXML private Label statusLbl;
+	@FXML private Label statusLbl, shiftsResultLbl, workersAgeResultLbl;
+	@FXML private Label workersRankResultLbl, anirAverageResultLbl, managersCadreReserveResultLbl;
+	@FXML private TableView<Manager> managerTV;
+	@FXML private TableColumn<Manager, String> managersCol, managedAreasCol;
 
 	private MainController(WorkerService service) {
 		this.service = service;
@@ -364,6 +367,26 @@ public class MainController {
 				line("help.about.authors", authors),
 				"\nCuba, UHO Oscar Lucero Moya");
 		Dialogs.show(AlertType.INFORMATION, text);
+	}
+
+	@FXML
+	private void onCalculateAge(ActionEvent event) {
+	}
+
+	@FXML
+	private void onCountShifts(ActionEvent event) {
+	}
+
+	@FXML
+	private void onShowRank(ActionEvent event) {
+	}
+
+	@FXML
+	private void onCalculateAverageANIR(ActionEvent event) {
+	}
+
+	@FXML
+	private void onConsultReserveManagers(ActionEvent event) {
 	}
 
 }
