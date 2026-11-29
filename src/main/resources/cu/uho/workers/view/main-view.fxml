@@ -2,77 +2,143 @@
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<BorderPane stylesheets="@Styles.css" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="850.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.MainController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="850.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.MainController">
 	<center>
 		<TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
-			<tabs>
-				<Tab text="%tab.workers">
-					<content>
-						<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-							<children>
-								<BorderPane layoutX="200.0" layoutY="60.0" prefHeight="200.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-									<bottom>
-										<HBox alignment="CENTER_RIGHT" prefHeight="25.0" prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
+			<Tab text="%tab.workers">
+				<content>
+					<BorderPane prefHeight="200.0" prefWidth="200.0">
+						<bottom>
+							<HBox alignment="CENTER_RIGHT" prefHeight="25.0" prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
+								<children>
+									<Button fx:id="newBtn" mnemonicParsing="false" onAction="#onNewWorker" text="%button.new" />
+									<Button fx:id="editBtn" mnemonicParsing="false" onAction="#onEditWorker" text="%button.edit" />
+									<Button fx:id="deleteBtn" mnemonicParsing="false" onAction="#onDeleteWorker" text="%button.delete" />
+									<Button fx:id="detailsBtn" mnemonicParsing="false" onAction="#onDetailsWorker" text="%button.details" />
+								</children>
+								<opaqueInsets>
+									<Insets />
+								</opaqueInsets>
+								<BorderPane.margin>
+									<Insets />
+								</BorderPane.margin>
+								<padding>
+									<Insets bottom="10.0" right="30.0" top="10.0" />
+								</padding>
+							</HBox>
+						</bottom>
+						<center>
+							<TableView fx:id="workerTV" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+								<columns>
+									<TableColumn fx:id="idCol" prefWidth="129.0" text="%table.col.id" />
+									<TableColumn fx:id="nameCol" prefWidth="183.0" text="%table.col.name" />
+									<TableColumn fx:id="sexCol" minWidth="4.0" prefWidth="56.0" text="%table.col.sex" />
+									<TableColumn fx:id="ageCol" prefWidth="74.0" text="%table.col.age" />
+									<TableColumn fx:id="addressCol" prefWidth="158.0" text="%table.col.address" />
+									<TableColumn fx:id="categoryCol" prefWidth="87.0" text="%table.col.category" />
+									<TableColumn fx:id="averageCol" prefWidth="61.0" text="%table.col.average" />
+								</columns>
+								<columnResizePolicy>
+									<TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+								</columnResizePolicy>
+							</TableView>
+						</center>
+						<top>
+							<HBox alignment="CENTER_LEFT" prefHeight="25.0" prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
+								<children>
+									<Label text="%label.category" />
+									<ComboBox fx:id="categoryFilterCB" prefWidth="150.0" />
+									<Label text="%label.search" />
+									<TextField fx:id="searchTF" promptText="%textfield.search.placeholder" HBox.hgrow="ALWAYS" />
+								</children>
+								<padding>
+									<Insets bottom="10.0" top="10.0" />
+								</padding>
+							</HBox>
+						</top>
+					</BorderPane>
+				</content>
+			</Tab>
+			<Tab text="%tab.queries">
+				<ScrollPane fitToWidth="true">
+					<Accordion>
+						<panes>
+							<TitledPane text="Promedio de edad de obreros por grupo salarial">
+								<VBox spacing="8.0">
+									<children>
+										<HBox alignment="CENTER_LEFT" spacing="10.0">
 											<children>
-												<Button fx:id="newBtn" mnemonicParsing="false" text="%button.new" onAction="#onNewWorker"/>
-												<Button fx:id="editBtn" mnemonicParsing="false" text="%button.edit" onAction="#onEditWorker" />
-												<Button fx:id="deleteBtn" mnemonicParsing="false" text="%button.delete" onAction="#onDeleteWorker" />
-												<Button fx:id="detailsBtn" mnemonicParsing="false" text="%button.details" onAction="#onDetailsWorker"/>
+												<Label text="Group:" />
+												<Spinner />
+												<Button mnemonicParsing="false" text="Button" />
 											</children>
-											<opaqueInsets>
-												<Insets />
-											</opaqueInsets>
-											<BorderPane.margin>
-												<Insets />
-											</BorderPane.margin>
-											<padding>
-												<Insets bottom="10.0" right="30.0" top="10.0" />
-											</padding>
 										</HBox>
-									</bottom>
-									<center>
-										<TableView fx:id="workerTV" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
-											<columns>
-												<TableColumn fx:id="idCol" prefWidth="129.0" text="%table.col.id" />
-												<TableColumn fx:id="nameCol" prefWidth="183.0" text="%table.col.name" />
-												<TableColumn fx:id="sexCol" minWidth="4.0" prefWidth="56.0" text="%table.col.sex" />
-												<TableColumn fx:id="ageCol" prefWidth="74.0" text="%table.col.age" />
-												<TableColumn fx:id="addressCol" prefWidth="158.0" text="%table.col.address" />
-												<TableColumn fx:id="categoryCol" prefWidth="87.0" text="%table.col.category" />
-												<TableColumn fx:id="averageCol" prefWidth="61.0" text="%table.col.average" />
-											</columns>
-											<columnResizePolicy>
-												<TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-											</columnResizePolicy>
-										</TableView>
-									</center>
-									<top>
-										<HBox alignment="CENTER_LEFT" prefHeight="25.0" prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
-											<children>
-												<Label text="%label.category" />
-												<ComboBox fx:id="categoryFilterCB" prefWidth="150.0" />
-												<Label text="%label.search" />
-												<TextField fx:id="searchTF"	promptText="%textfield.search.placeholder" HBox.hgrow="ALWAYS" />
-											</children>
-											<padding>
-												<Insets bottom="10.0" top="10.0" />
-											</padding>
-										</HBox>
-									</top>
-								</BorderPane>
-							</children>
-							<padding>
-								<Insets left="10.0" right="10.0" />
-							</padding>
-						</AnchorPane>
-					</content>
-				</Tab>
-				<Tab text="%tab.queries">
-					<content>
-						<AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0" />
-					</content>
-				</Tab>
-			</tabs>
+										<Label fx:id="workersAgeResultLbl" wrapText="true" />
+									</children>
+									<padding>
+										<Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+									</padding>
+								</VBox>
+							</TitledPane>
+							<TitledPane text="Obreros en turnos rotativos">
+								<content>
+									<VBox>
+										<children>
+											<Button mnemonicParsing="false" text="Count" />
+											<Label fx:id="shiftsResultLbl" wrapText="true" />
+										</children>
+									</VBox>
+								</content>
+							</TitledPane>
+							<TitledPane text="Escalafón de un trabajador en su categoría">
+								<content>
+									<VBox spacing="8.0">
+										<children>
+											<HBox spacing="10.0">
+												<children>
+													<Label text="Worker" />
+													<ComboBox prefWidth="150.0" />
+													<Button mnemonicParsing="false" text="Show Rank" />
+												</children>
+											</HBox>
+											<Label fx:id="workersRankResultLbl" wrapText="true" />
+										</children>
+										<padding>
+											<Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+										</padding>
+									</VBox>
+								</content>
+							</TitledPane>
+							<TitledPane layoutX="10.0" layoutY="62.0" text="Promedio de evaluaciones de técnicos de la ANIR">
+								<content>
+									<VBox>
+										<children>
+											<Button mnemonicParsing="false" text="Calculate" />
+											<Label fx:id="anirAverageResultLbl" wrapText="true" />
+										</children>
+									</VBox>
+								</content>
+							</TitledPane>
+							<TitledPane layoutX="10.0" layoutY="62.0" text="Directivos en la reserva de cuadros">
+								<content>
+									<VBox>
+										<children>
+											<Button mnemonicParsing="false" text="Consult" />
+											<Label fx:id="managersCadreReserveResultLbl" wrapText="true" />
+											<TableView managed="false" maxHeight="-Infinity" maxWidth="-Infinity" visible="false">
+												<columns>
+													<TableColumn editable="false" prefWidth="116.0" text="Managers" />
+													<TableColumn editable="false" minWidth="0.0" prefWidth="131.0" text="Managed Area" />
+												</columns>
+											</TableView>
+										</children>
+									</VBox>
+								</content>
+							</TitledPane>
+						</panes>
+					</Accordion>
+				</ScrollPane>
+			</Tab>
 		</TabPane>
 	</center>
 	<top>
@@ -80,32 +146,32 @@
 			<menus>
 				<Menu mnemonicParsing="false" text="%menu.file">
 					<items>
-						<MenuItem fx:id="saveMI" mnemonicParsing="false" text="%menu.file.save" onAction="#onSave" />
-						<MenuItem fx:id="saveAsMI" mnemonicParsing="false" text="%menu.file.saveAs" onAction="#onSaveAs" />
-						<MenuItem mnemonicParsing="false" text="%menu.file.load" onAction="#onLoad" />
+						<MenuItem fx:id="saveMI" mnemonicParsing="false" onAction="#onSave" text="%menu.file.save" />
+						<MenuItem fx:id="saveAsMI" mnemonicParsing="false" onAction="#onSaveAs" text="%menu.file.saveAs" />
+						<MenuItem mnemonicParsing="false" onAction="#onLoad" text="%menu.file.load" />
 						<SeparatorMenuItem mnemonicParsing="false" />
-						<MenuItem mnemonicParsing="false" text="%menu.file.close" onAction="#onClose" />
+						<MenuItem mnemonicParsing="false" onAction="#onClose" text="%menu.file.close" />
 					</items>
 				</Menu>
 				<Menu mnemonicParsing="false" text="%menu.options">
 					<items>
 						<Menu mnemonicParsing="false" text="%menu.options.theme">
 							<items>
-								<MenuItem mnemonicParsing="false" text="%menu.options.theme.light" onAction="#onLight" />
-								<MenuItem mnemonicParsing="false" text="%menu.options.theme.dark" onAction="#onDark" />
+								<MenuItem mnemonicParsing="false" onAction="#onLight" text="%menu.options.theme.light" />
+								<MenuItem mnemonicParsing="false" onAction="#onDark" text="%menu.options.theme.dark" />
 							</items>
 						</Menu>
 						<Menu mnemonicParsing="false" text="%menu.options.lang">
 							<items>
-								<MenuItem mnemonicParsing="false" text="%menu.options.lang.en" onAction="#onEnglish" />
-								<MenuItem mnemonicParsing="false" text="%menu.options.lang.es" onAction="#onSpanish" />
+								<MenuItem mnemonicParsing="false" onAction="#onEnglish" text="%menu.options.lang.en" />
+								<MenuItem mnemonicParsing="false" onAction="#onSpanish" text="%menu.options.lang.es" />
 							</items>
 						</Menu>
 					</items>
 				</Menu>
 				<Menu mnemonicParsing="false" text="%menu.help">
 					<items>
-						<MenuItem mnemonicParsing="false" text="%menu.help.about" onAction="#onAbout" />
+						<MenuItem mnemonicParsing="false" onAction="#onAbout" text="%menu.help.about" />
 					</items>
 				</Menu>
 			</menus>
