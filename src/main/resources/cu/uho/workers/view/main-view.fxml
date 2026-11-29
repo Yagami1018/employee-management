@@ -86,7 +86,7 @@
 							</TitledPane>
 							<TitledPane text="%query.shifts.title">
 								<content>
-									<VBox>
+									<VBox spacing="8.0">
 										<children>
 											<Button mnemonicParsing="false" text="%query.count" onAction="#onCountShifts" />
 											<Label fx:id="shiftsResultLbl" wrapText="true" />

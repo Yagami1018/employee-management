@@ -375,12 +375,15 @@ public class MainController {
 	private void onCalculateAge() {
 		int selectedGroup = ageGroupSpinner.getValue();
 		int ageAverage = service.laborersAgeAverageQuery(selectedGroup);
-		String result = ageAverage == 0 ? "result.age.none" : "result.age";
-		workersAgeResultLbl.setText(I18n.format(result, ageAverage == 0 ? selectedGroup : ageAverage));
+		String key = ageAverage == 0 ? "result.age.none" : "result.age";
+		workersAgeResultLbl.setText(I18n.format(key, ageAverage == 0 ? selectedGroup : ageAverage));
 	}
 
 	@FXML
 	private void onCountShifts() {
+		int laborersWithRotativeShifts = service.laborersShiftingCountQuery();
+		String key = laborersWithRotativeShifts == 0 ? "result.shifts.none" : "result.shifts";
+		shiftsResultLbl.setText(I18n.format(key, laborersWithRotativeShifts));
 	}
 
 	@FXML

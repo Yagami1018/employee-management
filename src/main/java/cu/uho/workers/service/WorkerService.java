@@ -104,4 +104,9 @@ public class WorkerService {
 				.filter(l -> l.getSalaryGroup() == selectedGroup).mapToInt(Worker::getAge).average().orElse(0.0);
 	}
 
+	public int laborersShiftingCountQuery() {
+		return (int) workers.stream().filter(Laborer.class::isInstance).map(Laborer.class::cast)
+				.filter(Laborer::hasRotatingShifts).count();
+	}
+
 }
