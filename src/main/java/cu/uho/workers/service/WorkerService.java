@@ -9,8 +9,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.OptionalDouble;
 
 import cu.uho.workers.i18n.I18n;
+import cu.uho.workers.model.Laborer;
 import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
 
@@ -96,5 +98,10 @@ public class WorkerService {
 		opened = path;
 	}
 	// #endregion Serialization
+
+	public int laborersAgeAverageQuery(int selectedGroup) {
+		return (int) workers.stream().filter(Laborer.class::isInstance).map(Laborer.class::cast)
+				.filter(l -> l.getSalaryGroup() == selectedGroup).mapToInt(Worker::getAge).average().orElse(0.0);
+	}
 
 }

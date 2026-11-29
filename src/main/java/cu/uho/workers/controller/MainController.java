@@ -372,23 +372,27 @@ public class MainController {
 	}
 
 	@FXML
-	private void onCalculateAge(ActionEvent event) {
+	private void onCalculateAge() {
+		int selectedGroup = ageGroupSpinner.getValue();
+		int ageAverage = service.laborersAgeAverageQuery(selectedGroup);
+		String result = ageAverage == 0 ? "result.age.none" : "result.age";
+		workersAgeResultLbl.setText(I18n.format(result, ageAverage == 0 ? selectedGroup : ageAverage));
 	}
 
 	@FXML
-	private void onCountShifts(ActionEvent event) {
+	private void onCountShifts() {
 	}
 
 	@FXML
-	private void onShowRank(ActionEvent event) {
+	private void onShowRank() {
 	}
 
 	@FXML
-	private void onCalculateAverageANIR(ActionEvent event) {
+	private void onCalculateAverageANIR() {
 	}
 
 	@FXML
-	private void onConsultReserveManagers(ActionEvent event) {
+	private void onConsultReserveManagers() {
 	}
 
 }
