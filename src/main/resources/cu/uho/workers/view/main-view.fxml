@@ -115,7 +115,7 @@
 							</TitledPane>
 							<TitledPane text="%query.anir.title">
 								<content>
-									<VBox>
+									<VBox spacing="8.0" >
 										<children>
 											<Button mnemonicParsing="false" text="%query.calculate" onAction="#onCalculateAverageANIR" />
 											<Label fx:id="anirAverageResultLbl" wrapText="true" />

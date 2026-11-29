@@ -422,6 +422,9 @@ public class MainController {
 
 	@FXML
 	private void onCalculateAverageANIR() {
+		double anirAverage = service.averageANIRQuery();
+		anirAverageResultLbl
+				.setText(anirAverage == 0 ? I18n.get("result.anir.none") : I18n.format("result.anir", anirAverage));
 	}
 
 	@FXML

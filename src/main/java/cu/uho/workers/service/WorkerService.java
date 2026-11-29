@@ -12,6 +12,7 @@ import java.util.List;
 
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Laborer;
+import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
 
@@ -116,6 +117,11 @@ public class WorkerService {
 
 	public int workersSameCategoryCount(Worker w) {
 		return (int) workers.stream().filter(o -> o.getClass() == w.getClass()).count();
+	}
+
+	public double averageANIRQuery() {
+		return workers.stream().filter(Technician.class::isInstance).map(Technician.class::cast)
+				.filter(Technician::isAnirMember).mapToDouble(Worker::getAverage).average().orElse(0.0);
 	}
 
 	// //#endregion predefined queries
