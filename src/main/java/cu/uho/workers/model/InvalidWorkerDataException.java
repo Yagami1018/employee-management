@@ -4,15 +4,17 @@ public class InvalidWorkerDataException extends IllegalArgumentException {
 
 	private static final long serialVersionUID = 0L;
 	private final ValidationError error;
-	private int idLength;
+	private final int idLength;
 
 	public InvalidWorkerDataException(ValidationError error) {
 		super(error.name());
 		this.error = error;
+		this.idLength = 0;
 	}
 
-	public InvalidWorkerDataException(ValidationError error, int idLength) {
-		this(error);
+	public InvalidWorkerDataException(int idLength) {
+		super(ValidationError.INVALID_ID_FORMAT.name());
+		this.error = ValidationError.INVALID_ID_FORMAT;
 		this.idLength = idLength;
 	}
 
