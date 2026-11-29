@@ -45,6 +45,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.Spinner;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -89,6 +90,7 @@ public class MainController {
 	@FXML private Label workersRankResultLbl, anirAverageResultLbl, managersCadreReserveResultLbl;
 	@FXML private TableView<Manager> managerTV;
 	@FXML private TableColumn<Manager, String> managersCol, managedAreasCol;
+	@FXML private Spinner<Integer> ageGroupSpinner;
 
 	private MainController(WorkerService service) {
 		this.service = service;

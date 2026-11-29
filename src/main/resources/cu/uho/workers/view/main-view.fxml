@@ -69,7 +69,11 @@
 										<HBox alignment="CENTER_LEFT" spacing="10.0">
 											<children>
 												<Label text="%query.age.group" />
-												<Spinner />
+												<Spinner fx:id="ageGroupSpinner" editable="true" >
+													<valueFactory>
+														<SpinnerValueFactory.IntegerSpinnerValueFactory initialValue="1" max="17" min="1" />
+													</valueFactory>
+												</Spinner>
 												<Button mnemonicParsing="false" text="%query.calculate" onAction="#onCalculateAge" />
 											</children>
 										</HBox>
