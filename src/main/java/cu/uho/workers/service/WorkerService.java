@@ -30,6 +30,10 @@ public class WorkerService {
 		workers.add(worker);
 	}
 
+	public static Path getOpened() {
+		return opened;
+	}
+
 	// #region CRUD
 	/**
 	 * Management of workers using Crud operations (GET, POST, PUT, DELETE):

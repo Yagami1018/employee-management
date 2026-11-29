@@ -43,6 +43,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -84,6 +85,7 @@ public class MainController {
 	@FXML private TableColumn<Worker, String> idCol, nameCol, ageCol, sexCol, addressCol, categoryCol;
 	@FXML private TableColumn<Worker, Number> averageCol;
 	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn;
+	@FXML private Label statusLbl;
 
 	private MainController(WorkerService service) {
 		this.service = service;
@@ -158,6 +160,7 @@ public class MainController {
 			try {
 				service.add(w);
 				refresh();
+				statusLbl.setText(I18n.format("label.status.added", w.getName()));
 			} catch (DuplicateWorkerException e) {
 				Dialogs.show(AlertType.ERROR, I18n.format("enum.ValidationError.DUPLICATED_WORKER_ID", e.getId()));
 			}
@@ -244,13 +247,14 @@ public class MainController {
 	}
 
 	@FXML
-	private void onDeleteWorker(ActionEvent event) {
+	private void onDeleteWorker() {
 		if (!Dialogs.confirm(I18n.get("confirm.deletion"))) {
 			return;
 		}
 		var selected = workerTV.getSelectionModel().getSelectedItem();
 		service.remove(selected);
 		refresh();
+		statusLbl.setText(I18n.format("label.status.deleted", selected.getName()));
 	}
 
 	@FXML
@@ -259,6 +263,7 @@ public class MainController {
 		openForm(oldWorker).ifPresent(newWorker -> {
 			service.replace(oldWorker, newWorker);
 			refresh();
+			statusLbl.setText(I18n.format("label.status.updated", oldWorker.getName()));
 		});
 	}
 
@@ -309,6 +314,7 @@ public class MainController {
 		try {
 			service.save();
 			modified.set(false);
+			statusLbl.setText(I18n.format("label.status.saved", WorkerService.getOpened().toString()));
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
 		}
@@ -324,6 +330,7 @@ public class MainController {
 			service.save(f.toPath());
 			modified.set(false);
 			currentFile.set(f);
+			statusLbl.setText(I18n.format("label.status.saved", f.getPath()));
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
 		}
@@ -340,6 +347,7 @@ public class MainController {
 			refresh();
 			modified.set(false);
 			currentFile.set(f);
+			statusLbl.setText(I18n.format("label.status.loaded", f.getPath()));
 		} catch (IOException | ClassNotFoundException e) {
 			Dialogs.show(AlertType.ERROR, e.getMessage());
 		}

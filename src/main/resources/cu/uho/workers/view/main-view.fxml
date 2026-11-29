@@ -114,7 +114,7 @@
 	<bottom>
 		<HBox prefHeight="2.0" prefWidth="200.0" BorderPane.alignment="CENTER">
 			<children>
-				<Label text="%label.status" />
+				<Label fx:id="statusLbl" text="%label.status.ready" />
 			</children>
 			<padding>
 				<Insets bottom="2.0" left="5.0" right="5.0" top="2.0" />
