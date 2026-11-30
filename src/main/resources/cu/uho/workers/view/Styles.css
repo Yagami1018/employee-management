@@ -7,6 +7,11 @@
     -lightgray: #a9b7c6;
 }
 
+* {
+    -fx-font-size: 15px;
+    -fx-font-family: Sans-serif;
+}
+
 .ligth-theme {
     -fx-base: -light;
 }

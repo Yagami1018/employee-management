@@ -2,7 +2,7 @@
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox prefHeight="450.0" prefWidth="400.0" spacing="12.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.WorkerFormController">
+<VBox prefHeight="640.0" prefWidth="600.0" spacing="12.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.WorkerFormController">
     <padding>
         <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
     </padding>
@@ -36,12 +36,12 @@
         </GridPane>
         <TitledPane animated="false" collapsible="false" text="Monthly Evaluations" VBox.vgrow="ALWAYS">
             <content>
-                <HBox prefWidth="200.0" spacing="10.0">
+                <HBox prefWidth="450.0" spacing="10.0">
                     <children>
                         <ListView fx:id="evaluationsLV" HBox.hgrow="ALWAYS" />
-                        <VBox prefHeight="200.0" prefWidth="100.0" spacing="8.0">
+                        <VBox prefHeight="200.0" prefWidth="130.0" spacing="8.0">
                             <children>
-                                <TextField fx:id="evaluationTF" minWidth="110.0" prefWidth="110.0" promptText="Add Evaluation" />
+                                <TextField fx:id="evaluationTF" minWidth="130.0" prefWidth="130.0" promptText="Add Evaluation" />
                                 <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onAddEvaluation" text="Add" />
                                 <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onRemoveEvaluation" text="Remove" />
                             </children>
