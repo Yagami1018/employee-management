@@ -1,5 +1,7 @@
 package cu.uho.workers.controller;
 
+import static cu.uho.workers.controller.ControllerHelper.show;
+
 import java.util.Optional;
 
 import cu.uho.workers.i18n.I18n;
@@ -15,7 +17,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListView;
@@ -23,7 +25,6 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.control.Alert.AlertType;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -56,11 +57,6 @@ public class WorkerFormController {
 		show(laborerPane, category == Category.LABORER);
 		show(technicianPane, category == Category.TECHNICIAN);
 		show(managerPane, category == Category.MANAGER);
-	}
-
-	private void show(Node n, boolean on) {
-		n.setVisible(on);
-		n.setManaged(on);
 	}
 
 	public void setWorker(Worker w) {
@@ -108,9 +104,9 @@ public class WorkerFormController {
 			evaluations.add(evaluation);
 			evaluationTF.clear();
 		} catch (NumberFormatException _) {
-			ControllerHelper.Dialogs.show(AlertType.ERROR, I18n.get("error.invalidEvaluation"));
+			Dialogs.show(AlertType.ERROR, I18n.get("error.invalidEvaluation"));
 		} catch (InvalidWorkerDataException e) {
-			ControllerHelper.Dialogs.show(AlertType.ERROR, I18n.label(e.getError()));
+			Dialogs.show(AlertType.ERROR, I18n.label(e.getError()));
 		}
 	}
 
@@ -142,9 +138,9 @@ public class WorkerFormController {
 			close();
 		} catch (InvalidWorkerDataException e) {
 			if (e.getError() == ValidationError.INVALID_ID_FORMAT) {
-				ControllerHelper.Dialogs.show(AlertType.ERROR, I18n.label(e.getIdLength()));
+				Dialogs.show(AlertType.ERROR, I18n.label(e.getIdLength()));
 			} else {
-				ControllerHelper.Dialogs.show(AlertType.ERROR, I18n.label(e.getError()));
+				Dialogs.show(AlertType.ERROR, I18n.label(e.getError()));
 			}
 		}
 	}

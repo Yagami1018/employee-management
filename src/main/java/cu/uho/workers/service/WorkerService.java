@@ -12,6 +12,7 @@ import java.util.List;
 
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Laborer;
+import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
@@ -23,6 +24,7 @@ public class WorkerService {
 			"cu.uho.workers.model.*;java.util.ArrayList;java.lang.Object;"
 					+ "java.lang.Number;java.lang.Double;java.lang.Enum;!*");
 	private final List<Worker> workers = new ArrayList<>();
+	private final List<Manager> managers = new ArrayList<>();
 
 	public void add(Worker worker) throws DuplicateWorkerException {
 		boolean hasDuplicatedId = workers.stream().map(Worker::getId).anyMatch(w -> w.equals(worker.getId()));
@@ -47,6 +49,12 @@ public class WorkerService {
 	 */
 	public List<Worker> getAll() {
 		return Collections.unmodifiableList(workers);
+	}
+
+	public List<Manager> getManagers() {
+		managers.clear();
+		workers.stream().filter(Manager.class::isInstance).map(Manager.class::cast).forEach(managers::add);
+		return Collections.unmodifiableList(managers);
 	}
 
 	public void remove(Worker w) {

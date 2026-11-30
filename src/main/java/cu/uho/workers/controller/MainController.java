@@ -2,17 +2,17 @@ package cu.uho.workers.controller;
 
 import static cu.uho.workers.controller.ControllerHelper.chooseFile;
 import static cu.uho.workers.controller.ControllerHelper.line;
+import static cu.uho.workers.controller.ControllerHelper.openForm;
 import static cu.uho.workers.controller.ControllerHelper.reloadWindow;
+import static cu.uho.workers.controller.ControllerHelper.show;
 import static cu.uho.workers.controller.ControllerHelper.switchLanguage;
 import static cu.uho.workers.controller.ControllerHelper.switchTheme;
 import static cu.uho.workers.controller.ControllerHelper.yesNo;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Optional;
 import java.util.function.Predicate;
 
-import cu.uho.workers.controller.ControllerHelper.Dialogs;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Category;
 import cu.uho.workers.model.Laborer;
@@ -39,7 +39,6 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -50,12 +49,11 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
 public class MainController {
 
+	// #region Static Fields
 	/**
 	 * This method creates the scene graph from the view and and returns it to be
 	 * used for the Stage (Window).
@@ -75,9 +73,14 @@ public class MainController {
 		return loader.load();
 	}
 
+	// #endregion Static Fields
+
+	// #region Instance Fields
 	private final WorkerService service;
-	private ObservableList<Worker> items = FXCollections.observableArrayList();
-	private FilteredList<Worker> filtered;
+	private ObservableList<Worker> workers = FXCollections.observableArrayList();
+	private ObservableList<Manager> managers = FXCollections.observableArrayList();
+	private FilteredList<Worker> filteredWorkers;
+	private FilteredList<Manager> filteredManagers;
 	private BooleanProperty modified = new SimpleBooleanProperty(false);
 	private ObjectProperty<File> currentFile = new SimpleObjectProperty<>(null);
 	@FXML private MenuItem saveMI, saveAsMI;
@@ -86,44 +89,29 @@ public class MainController {
 	@FXML private ComboBox<CategoryFilter> categoryFilterCB;
 	@FXML private TableColumn<Worker, String> idCol, nameCol, ageCol, sexCol, addressCol, categoryCol;
 	@FXML private TableColumn<Worker, Number> averageCol;
-	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn;
+	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn, managerTViewToggleBtn;
 	@FXML private Label statusLbl, shiftsResultLbl, workersAgeResultLbl;
 	@FXML private Label workersRankResultLbl, anirAverageResultLbl, managersCadreReserveResultLbl;
 	@FXML private TableView<Manager> managerTV;
 	@FXML private TableColumn<Manager, String> managersCol, managedAreasCol;
 	@FXML private ComboBox<Worker> workersCB;
 	@FXML private Spinner<Integer> ageGroupSpinner;
+	// #endregion Instance Fields
 
 	private MainController(WorkerService service) {
 		this.service = service;
 	}
 
-	/**
-	 * Method that applies filter to workers against category selection from the
-	 * category filter Combo Box and text entered in the search text field.
-	 */
-	private void applyFilter() {
-		CategoryFilter selected = categoryFilterCB.getSelectionModel().getSelectedItem();
-		Category category = selected == null ? null : selected.category();
-		String text = searchTF.getText() == null ? "" : searchTF.getText().strip().toLowerCase();
-
-		Predicate<Worker> matchesCategory = worker -> worker.getCategory() == category;
-		Predicate<Worker> matchesName = worker -> worker.getName().toLowerCase().contains(text);
-		Predicate<Worker> matchesId = worker -> worker.getId().contains(text);
-
-		filtered.setPredicate(worker -> (category == null || matchesCategory.test(worker))
-				&& (text.isEmpty() || matchesName.or(matchesId).test(worker)));
-	}
-
 	@FXML
 	private void initialize() {
-		setupTable();
 		setupFilter();
+		setupWorkersTable();
+		setupManagersTable();
 		setupQueries();
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
-		items.addListener((ListChangeListener<Worker>) c -> modified.set(true));
-		saveMI.disableProperty().bind(currentFile.isNull().or(Bindings.isEmpty(items)).or(modified.not()));
-		saveAsMI.disableProperty().bind(Bindings.isEmpty(items));
+		workers.addListener((ListChangeListener<Worker>) c -> modified.set(true));
+		saveMI.disableProperty().bind(currentFile.isNull().or(Bindings.isEmpty(workers)).or(modified.not()));
+		saveAsMI.disableProperty().bind(Bindings.isEmpty(workers));
 		editBtn.disableProperty().bind(noSelection);
 		deleteBtn.disableProperty().bind(noSelection);
 		detailsBtn.disableProperty().bind(noSelection);
@@ -131,79 +119,12 @@ public class MainController {
 	}
 
 	private void refresh() {
-		items.setAll(service.getAll());
+		workers.setAll(service.getAll());
+		managers.setAll(service.getManagers());
 		workerTV.refresh();
 	}
 
-	@FXML
-	private void onClose() {
-		if (modified.get()) {
-			if (!Dialogs.confirm(I18n.get("confirm.close"))) {
-				return;
-			}
-		}
-		Platform.exit();
-	}
-
-	@FXML
-	private void onDark() {
-		switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
-	}
-
-	@FXML
-	private void onEnglish() {
-		if (switchLanguage(I18n.ENGLISH)) {
-			reloadWindow(service);
-		}
-	}
-
-	@FXML
-	private void onLight() {
-		switchTheme(workerTV.getScene().getRoot(), Theme.LIGHT);
-	}
-
-	@FXML
-	private void onNewWorker() {
-		openForm(null).ifPresent(w -> {
-			try {
-				service.add(w);
-				refresh();
-				statusLbl.setText(I18n.format("label.status.added", w.getName()));
-			} catch (DuplicateWorkerException e) {
-				Dialogs.show(AlertType.ERROR, I18n.format("enum.ValidationError.DUPLICATED_WORKER_ID", e.getId()));
-			}
-		});
-	}
-
-	@FXML
-	private void onSpanish() {
-		if (switchLanguage(I18n.SPANISH)) {
-			reloadWindow(service);
-		}
-	}
-
-	private Optional<Worker> openForm(Worker toEdit) {
-		try {
-			var loader = new FXMLLoader(getClass().getResource("/cu/uho/workers/view/worker-form.fxml"),
-					I18n.getBundle());
-			Parent root = loader.load();
-			switchTheme(root);
-			WorkerFormController form = loader.getController();
-			form.setWorker(toEdit);
-
-			var stage = new Stage();
-			stage.setTitle(I18n.get(toEdit == null ? "form.title.add" : "form.title.edit"));
-			stage.initOwner(workerTV.getScene().getWindow());
-			stage.initModality(Modality.WINDOW_MODAL);
-			stage.setScene(new Scene(root));
-			stage.showAndWait();
-			return form.getResult();
-		} catch (IOException e) {
-			Dialogs.show(AlertType.ERROR, e.getMessage());
-			return Optional.empty();
-		}
-	}
-
+	// #region Initial Setup
 	/**
 	 * Method to initialize filters used at the Workers TableView,
 	 * first add a null category to the Combo Box represent that workers from all
@@ -219,18 +140,41 @@ public class MainController {
 			categoryFilterCB.getItems().add(new CategoryFilter(category));
 		}
 		categoryFilterCB.getSelectionModel().selectFirst();
-		filtered = new FilteredList<>(items, w -> true);
 
-		SortedList<Worker> sorted = new SortedList<>(filtered);
-		sorted.comparatorProperty().bind(workerTV.comparatorProperty());
-		workerTV.setItems(sorted);
+		filteredWorkers = new FilteredList<>(workers, w -> true);
+		SortedList<Worker> sortedWorkers = new SortedList<>(filteredWorkers);
+		sortedWorkers.comparatorProperty().bind(workerTV.comparatorProperty());
+		workerTV.setItems(sortedWorkers);
+
+		filteredManagers = new FilteredList<>(managers, m -> true);
+		SortedList<Manager> sortedManagers = new SortedList<>(filteredManagers);
+		sortedManagers.comparatorProperty().bind(managerTV.comparatorProperty());
+		managerTV.setItems(sortedManagers);
 
 		categoryFilterCB.valueProperty().addListener((_, _, _) -> applyFilter());
 		searchTF.textProperty().addListener((_, _, _) -> applyFilter());
+		filteredManagers.setPredicate(w -> w.isInCadreReserve());
+	}
+
+	/**
+	 * Method that applies filter to workers against category selection from the
+	 * category filter Combo Box and text entered in the search text field.
+	 */
+	private void applyFilter() {
+		CategoryFilter selected = categoryFilterCB.getSelectionModel().getSelectedItem();
+		Category category = selected == null ? null : selected.category();
+		String text = searchTF.getText() == null ? "" : searchTF.getText().strip().toLowerCase();
+
+		Predicate<Worker> matchesCategory = worker -> worker.getCategory() == category;
+		Predicate<Worker> matchesName = worker -> worker.getName().toLowerCase().contains(text);
+		Predicate<Worker> matchesId = worker -> worker.getId().contains(text);
+
+		filteredWorkers.setPredicate(worker -> (category == null || matchesCategory.test(worker))
+				&& (text.isEmpty() || matchesName.or(matchesId).test(worker)));
 	}
 
 	private void setupQueries() {
-		workersCB.setItems(items);
+		workersCB.setItems(workers);
 		workersCB.setConverter(new StringConverter<Worker>() {
 
 			@Override
@@ -251,7 +195,7 @@ public class MainController {
 	 * base class, wrapping them in ReadOnly(String|Double)Wrappers, used
 	 * setCellFactory to format the average into 2 floating point decimals.
 	 */
-	private void setupTable() {
+	private void setupWorkersTable() {
 		idCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getId()));
 		nameCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getName()));
 		ageCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(String.valueOf(w.getValue().getAge())));
@@ -271,15 +215,32 @@ public class MainController {
 		});
 	}
 
+	private void setupManagersTable() {
+		managersCol.setCellValueFactory(m -> new ReadOnlyStringWrapper(m.getValue().getName()));
+		managedAreasCol.setCellValueFactory(m -> new ReadOnlyStringWrapper(m.getValue().getManagedArea()));
+
+		filteredManagers.addListener((ListChangeListener<Manager>) change -> {
+			int managersInCadreReserve = change.getList().size();
+			boolean cadreReserveHasManagers = managersInCadreReserve != 0;
+			String result = cadreReserveHasManagers ? I18n.format("result.reserve.total", managersInCadreReserve)
+					: I18n.get("result.reserve.none");
+			managersCadreReserveResultLbl.setText(result);
+		});
+	}
+	// #endregion Initial Setup
+
+	// #region CRUD
 	@FXML
-	private void onDeleteWorker() {
-		if (!Dialogs.confirm(I18n.get("confirm.deletion"))) {
-			return;
-		}
-		var selected = workerTV.getSelectionModel().getSelectedItem();
-		service.remove(selected);
-		refresh();
-		statusLbl.setText(I18n.format("label.status.deleted", selected.getName()));
+	private void onNewWorker() {
+		openForm(null).ifPresent(w -> {
+			try {
+				service.add(w);
+				refresh();
+				statusLbl.setText(I18n.format("label.status.added", w.getName()));
+			} catch (DuplicateWorkerException e) {
+				Dialogs.show(AlertType.ERROR, I18n.format("enum.ValidationError.DUPLICATED_WORKER_ID", e.getId()));
+			}
+		});
 	}
 
 	@FXML
@@ -293,6 +254,17 @@ public class MainController {
 	}
 
 	@FXML
+	private void onDeleteWorker() {
+		if (!Dialogs.confirm(I18n.get("confirm.deletion"))) {
+			return;
+		}
+		var selected = workerTV.getSelectionModel().getSelectedItem();
+		service.remove(selected);
+		refresh();
+		statusLbl.setText(I18n.format("label.status.deleted", selected.getName()));
+	}
+
+	@FXML
 	private void onDetailsWorker() {
 		Worker w = workerTV.getSelectionModel().getSelectedItem();
 		String specific = switch (w) {
@@ -301,7 +273,7 @@ public class MainController {
 			case Technician t -> line("details.anirMember", yesNo(t.isAnirMember())) + "\n"
 					+ line("details.postgraduateStudies", yesNo(t.hasPostGraduateStudies()));
 			case Manager m -> line("details.managedArea", m.getManagedArea()) + "\n"
-					+ line("details.cadreReserve", m.isInCadreReserve());
+					+ line("details.cadreReserve", yesNo(m.isInCadreReserve()));
 		};
 		String text = String.join("\n",
 				line("table.col.id", w.getId()),
@@ -315,25 +287,9 @@ public class MainController {
 				line("table.col.average", I18n.decimal(w.getAverage(), 2)));
 		Dialogs.show(AlertType.INFORMATION, text);
 	}
+	// #endregion CRUD
 
-	/**
-	 * CategoryFilter record used at the categoryFilterCB as a wrapper for
-	 * enumerated categories, if the wrapped category is null then the value of
-	 * categoryFilter is all, using toString for this behavior.
-	 *
-	 * @param category
-	 *                     the category to be wrapped, if its null then the bundle
-	 *                     will provide a name.
-	 */
-	private record CategoryFilter(Category category) {
-
-		@Override
-		public String toString() {
-			return category == null ? I18n.get("combobox.category.all") : I18n.label(category);
-		}
-
-	}
-
+	// #region File Menu
 	@FXML
 	private void onSave() {
 		try {
@@ -379,6 +335,46 @@ public class MainController {
 	}
 
 	@FXML
+	private void onClose() {
+		if (modified.get()) {
+			if (!Dialogs.confirm(I18n.get("confirm.close"))) {
+				return;
+			}
+		}
+		Platform.exit();
+	}
+
+	// #endregion File Menu
+
+	// #region Options Menu
+	@FXML
+	private void onSpanish() {
+		if (switchLanguage(I18n.SPANISH)) {
+			reloadWindow(service);
+		}
+	}
+
+	@FXML
+	private void onEnglish() {
+		if (switchLanguage(I18n.ENGLISH)) {
+			reloadWindow(service);
+		}
+	}
+
+	@FXML
+	private void onDark() {
+		switchTheme(workerTV.getScene().getRoot(), Theme.DARK);
+	}
+
+	@FXML
+	private void onLight() {
+		switchTheme(workerTV.getScene().getRoot(), Theme.LIGHT);
+	}
+
+	// #endregion Options Menu
+
+	// #region Help Menu
+	@FXML
 	private void onAbout() {
 		var authors = String.join("\n", "\nHector Alejandro Cuza Leyva", "Thomas", "Alberto");
 		var text = String.join("\n",
@@ -391,6 +387,9 @@ public class MainController {
 		Dialogs.show(AlertType.INFORMATION, text);
 	}
 
+	// #endregion Help Menu
+
+	// #region Queries
 	@FXML
 	private void onCalculateAge() {
 		int selectedGroup = ageGroupSpinner.getValue();
@@ -429,6 +428,18 @@ public class MainController {
 
 	@FXML
 	private void onConsultReserveManagers() {
+		if (managerTViewToggleBtn.getText().equals(I18n.get("query.consult"))) {
+			show(managerTV, true);
+			if (managers.isEmpty()) {
+				managersCadreReserveResultLbl.setText(I18n.get("result.reserve.none"));
+			}
+			managerTViewToggleBtn.setText(I18n.get("query.hide"));
+		} else {
+			show(managerTV, false);
+			managerTViewToggleBtn.setText(I18n.get("query.consult"));
+		}
+
 	}
+	// #endregion Queries
 
 }
