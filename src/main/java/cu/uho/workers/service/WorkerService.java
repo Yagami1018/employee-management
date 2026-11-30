@@ -1,5 +1,6 @@
 package cu.uho.workers.service;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
@@ -16,15 +17,21 @@ import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 
 public class WorkerService {
 
-	private static Path opened;
-	private static final ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(
+	private Path opened;
+	private final ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(
 			"cu.uho.workers.model.*;java.util.ArrayList;java.lang.Object;"
 					+ "java.lang.Number;java.lang.Double;java.lang.Enum;!*");
 	private final List<Worker> workers = new ArrayList<>();
 	private final List<Manager> managers = new ArrayList<>();
+	private final BooleanProperty modified = new SimpleBooleanProperty(false);
+	private final ObjectProperty<File> currentFile = new SimpleObjectProperty<>(null);
 
 	public void add(Worker worker) throws DuplicateWorkerException {
 		boolean hasDuplicatedId = workers.stream().map(Worker::getId).anyMatch(w -> w.equals(worker.getId()));
@@ -34,8 +41,16 @@ public class WorkerService {
 		workers.add(worker);
 	}
 
-	public static Path getOpened() {
+	public Path getOpened() {
 		return opened;
+	}
+
+	public BooleanProperty modifiedProperty() {
+		return modified;
+	}
+
+	public ObjectProperty<File> currentFileProperty() {
+		return currentFile;
 	}
 
 	// #region CRUD
