@@ -5,11 +5,16 @@ import static cu.uho.workers.controller.ControllerHelper.line;
 import static cu.uho.workers.controller.ControllerHelper.openForm;
 import static cu.uho.workers.controller.ControllerHelper.reloadWindow;
 import static cu.uho.workers.controller.ControllerHelper.setStatus;
-import static cu.uho.workers.controller.ControllerHelper.show;
 import static cu.uho.workers.controller.ControllerHelper.showStatus;
 import static cu.uho.workers.controller.ControllerHelper.switchLanguage;
 import static cu.uho.workers.controller.ControllerHelper.switchTheme;
 import static cu.uho.workers.controller.ControllerHelper.yesNo;
+import static cu.uho.workers.controller.QueryPanel.setupWorkerSelector;
+import static cu.uho.workers.controller.QueryPanel.showAgeAverage;
+import static cu.uho.workers.controller.QueryPanel.showAnirAverage;
+import static cu.uho.workers.controller.QueryPanel.showRank;
+import static cu.uho.workers.controller.QueryPanel.showShiftsCount;
+import static cu.uho.workers.controller.QueryPanel.toggleReserveManagers;
 
 import java.io.IOException;
 import java.util.function.Predicate;
@@ -46,7 +51,6 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.util.StringConverter;
 
 public class MainController {
 
@@ -102,7 +106,7 @@ public class MainController {
 		setupFilter();
 		setupWorkersTable();
 		setupManagersTable();
-		setupQueries();
+		setupWorkerSelector(workersCB, workers);
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
 		refresh();
 		workers.addListener((ListChangeListener<Worker>) c -> service.modifiedProperty().set(true));
@@ -168,23 +172,6 @@ public class MainController {
 
 		filteredWorkers.setPredicate(worker -> (category == null || matchesCategory.test(worker))
 				&& (text.isEmpty() || matchesName.or(matchesId).test(worker)));
-	}
-
-	private void setupQueries() {
-		workersCB.setItems(workers);
-		workersCB.setConverter(new StringConverter<Worker>() {
-
-			@Override
-			public Worker fromString(String string) {
-				return null;
-			}
-
-			@Override
-			public String toString(Worker w) {
-				return w == null ? "" : String.format("%s (%s)", w.getName(), w.getId());
-			}
-
-		});
 	}
 
 	/**
@@ -258,7 +245,7 @@ public class MainController {
 		var selected = workerTV.getSelectionModel().getSelectedItem();
 		service.remove(selected);
 		refresh();
-		setStatus(statusLbl,"label.status.deleted", selected.getName());
+		setStatus(statusLbl, "label.status.deleted", selected.getName());
 	}
 
 	@FXML
@@ -389,53 +376,27 @@ public class MainController {
 	// #region Queries
 	@FXML
 	private void onCalculateAge() {
-		int selectedGroup = ageGroupSpinner.getValue();
-		int ageAverage = service.laborersAgeAverageQuery(selectedGroup);
-		String key = ageAverage == 0 ? "result.age.none" : "result.age";
-		workersAgeResultLbl.setText(I18n.format(key, ageAverage == 0 ? selectedGroup : ageAverage));
+		showAgeAverage(service, ageGroupSpinner.getValue(), workersAgeResultLbl);
 	}
 
 	@FXML
 	private void onCountShifts() {
-		int laborersWithRotativeShifts = service.laborersShiftingCountQuery();
-		String key = laborersWithRotativeShifts == 0 ? "result.shifts.none" : "result.shifts";
-		shiftsResultLbl.setText(I18n.format(key, laborersWithRotativeShifts));
+		showShiftsCount(service, shiftsResultLbl);
 	}
 
 	@FXML
 	private void onShowRank() {
-		Worker w = workersCB.getSelectionModel().getSelectedItem();
-		if (w == null) {
-			workersRankResultLbl.setText(I18n.get("result.rank.select"));
-			return;
-		}
-		int ranking = service.workersRankingQuery(w);
-		int categorySize = service.workersSameCategoryCount(w);
-		workersRankResultLbl
-				.setText(I18n.format("result.rank", ranking, categorySize, I18n.label(w.getCategory()).toLowerCase(),
-						w.getAverage()));
+		showRank(service, workersCB.getSelectionModel().getSelectedItem(), workersRankResultLbl);
 	}
 
 	@FXML
 	private void onCalculateAverageANIR() {
-		double anirAverage = service.averageANIRQuery();
-		anirAverageResultLbl
-				.setText(anirAverage == 0 ? I18n.get("result.anir.none") : I18n.format("result.anir", anirAverage));
+		showAnirAverage(service, anirAverageResultLbl);
 	}
 
 	@FXML
 	private void onConsultReserveManagers() {
-		if (managerTViewToggleBtn.getText().equals(I18n.get("query.consult"))) {
-			show(managerTV, true);
-			if (managers.isEmpty()) {
-				managersCadreReserveResultLbl.setText(I18n.get("result.reserve.none"));
-			}
-			managerTViewToggleBtn.setText(I18n.get("query.hide"));
-		} else {
-			show(managerTV, false);
-			managerTViewToggleBtn.setText(I18n.get("query.consult"));
-		}
-
+		toggleReserveManagers(managerTViewToggleBtn, managerTV, managers, anirAverageResultLbl);
 	}
 	// #endregion Queries
 
