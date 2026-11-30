@@ -120,7 +120,7 @@ public final class ControllerHelper {
 	}
 
 	public static void showStatus(Label lbl) {
-		lbl.setText(statusKey == null ? "" : I18n.format(statusKey, statusArgs));
+		lbl.setText(statusKey == null ? I18n.get("label.status.ready") : I18n.format(statusKey, statusArgs));
 	}
 
 }
