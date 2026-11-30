@@ -42,7 +42,7 @@
                         <!-- Usage: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>cu.uho.mtss.App</mainClass>
+                            <mainClass>cu.uho.workers.App</mainClass>
                         </configuration>
                     </execution>
                 </executions>
