@@ -70,10 +70,10 @@ final class QueryPanel {
             if (managers.isEmpty()) {
                 result.setText(I18n.get("result.reserve.none"));
             }
-            toggleBtn.setText("query.hide");
+            toggleBtn.setText(I18n.get("query.hide"));
         } else {
             show(managerTV, false);
-            toggleBtn.setText("query.consult");
+            toggleBtn.setText(I18n.get("query.consult"));
         }
     }
 

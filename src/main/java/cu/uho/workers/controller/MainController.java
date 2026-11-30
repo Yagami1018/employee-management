@@ -15,12 +15,13 @@ import static cu.uho.workers.controller.QueryPanel.showAnirAverage;
 import static cu.uho.workers.controller.QueryPanel.showRank;
 import static cu.uho.workers.controller.QueryPanel.showShiftsCount;
 import static cu.uho.workers.controller.QueryPanel.toggleReserveManagers;
+import static cu.uho.workers.controller.TableSetup.setupManagersTable;
+import static cu.uho.workers.controller.TableSetup.setupWorkersColumns;
+import static cu.uho.workers.controller.TableSetup.setupWorkersFilter;
 
 import java.io.IOException;
-import java.util.function.Predicate;
 
 import cu.uho.workers.i18n.I18n;
-import cu.uho.workers.model.Category;
 import cu.uho.workers.model.Laborer;
 import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Technician;
@@ -30,13 +31,9 @@ import cu.uho.workers.service.WorkerService;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
-import javafx.beans.property.ReadOnlyDoubleWrapper;
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
-import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -47,7 +44,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.Spinner;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -80,8 +76,6 @@ public class MainController {
 	private final WorkerService service;
 	private ObservableList<Worker> workers = FXCollections.observableArrayList();
 	private ObservableList<Manager> managers = FXCollections.observableArrayList();
-	private FilteredList<Worker> filteredWorkers;
-	private FilteredList<Manager> filteredManagers;
 	@FXML private MenuItem saveMI, saveAsMI;
 	@FXML private TextField searchTF;
 	@FXML private TableView<Worker> workerTV;
@@ -103,10 +97,10 @@ public class MainController {
 
 	@FXML
 	private void initialize() {
-		setupFilter();
-		setupWorkersTable();
-		setupManagersTable();
 		setupWorkerSelector(workersCB, workers);
+		setupWorkersColumns(idCol, nameCol, ageCol, sexCol, addressCol, categoryCol, averageCol);
+		setupWorkersFilter(workerTV, workers, categoryFilterCB, searchTF);
+		setupManagersTable(managerTV, managersCol, managedAreasCol, managers, managersCadreReserveResultLbl);
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
 		refresh();
 		workers.addListener((ListChangeListener<Worker>) c -> service.modifiedProperty().set(true));
@@ -124,94 +118,6 @@ public class MainController {
 		managers.setAll(service.getManagers());
 		workerTV.refresh();
 	}
-
-	// #region Initial Setup
-	/**
-	 * Method to initialize filters used at the Workers TableView,
-	 * first add a null category to the Combo Box represent that workers from all
-	 * categories matches, and next put all categories in the Combo Box,
-	 * wraps the observable ArrayList into the FilteredList, then wraps again into a
-	 * SortedList, which uses the Comparator provided with each column at
-	 * the table View.
-	 */
-	private void setupFilter() {
-		categoryFilterCB.getItems().add(new CategoryFilter(null));
-
-		for (Category category : Category.values()) {
-			categoryFilterCB.getItems().add(new CategoryFilter(category));
-		}
-		categoryFilterCB.getSelectionModel().selectFirst();
-
-		filteredWorkers = new FilteredList<>(workers, w -> true);
-		SortedList<Worker> sortedWorkers = new SortedList<>(filteredWorkers);
-		sortedWorkers.comparatorProperty().bind(workerTV.comparatorProperty());
-		workerTV.setItems(sortedWorkers);
-
-		filteredManagers = new FilteredList<>(managers, m -> true);
-		SortedList<Manager> sortedManagers = new SortedList<>(filteredManagers);
-		sortedManagers.comparatorProperty().bind(managerTV.comparatorProperty());
-		managerTV.setItems(sortedManagers);
-
-		categoryFilterCB.valueProperty().addListener((_, _, _) -> applyFilter());
-		searchTF.textProperty().addListener((_, _, _) -> applyFilter());
-		filteredManagers.setPredicate(w -> w.isInCadreReserve());
-	}
-
-	/**
-	 * Method that applies filter to workers against category selection from the
-	 * category filter Combo Box and text entered in the search text field.
-	 */
-	private void applyFilter() {
-		CategoryFilter selected = categoryFilterCB.getSelectionModel().getSelectedItem();
-		Category category = selected == null ? null : selected.category();
-		String text = searchTF.getText() == null ? "" : searchTF.getText().strip().toLowerCase();
-
-		Predicate<Worker> matchesCategory = worker -> worker.getCategory() == category;
-		Predicate<Worker> matchesName = worker -> worker.getName().toLowerCase().contains(text);
-		Predicate<Worker> matchesId = worker -> worker.getId().contains(text);
-
-		filteredWorkers.setPredicate(worker -> (category == null || matchesCategory.test(worker))
-				&& (text.isEmpty() || matchesName.or(matchesId).test(worker)));
-	}
-
-	/**
-	 * Setup of the table columns, for each column map to one field of the worker
-	 * base class, wrapping them in ReadOnly(String|Double)Wrappers, used
-	 * setCellFactory to format the average into 2 floating point decimals.
-	 */
-	private void setupWorkersTable() {
-		idCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getId()));
-		nameCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getName()));
-		ageCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(String.valueOf(w.getValue().getAge())));
-		sexCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(I18n.label(w.getValue().getSex())));
-		addressCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getAddress()));
-		categoryCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(I18n.label(w.getValue().getCategory())));
-		averageCol.setCellValueFactory(w -> new ReadOnlyDoubleWrapper(w.getValue().getAverage()));
-
-		averageCol.setCellFactory(_ -> new TableCell<>() {
-
-			@Override
-			protected void updateItem(Number v, boolean isEmpty) {
-				super.updateItem(v, isEmpty);
-				setText(isEmpty || v == null ? null : I18n.decimal(v.doubleValue(), 2));
-			};
-
-		});
-	}
-
-	private void setupManagersTable() {
-		managersCol.setCellValueFactory(m -> new ReadOnlyStringWrapper(m.getValue().getName()));
-		managedAreasCol.setCellValueFactory(m -> new ReadOnlyStringWrapper(m.getValue().getManagedArea()));
-
-		filteredManagers.addListener((ListChangeListener<Manager>) change -> {
-			int managersInCadreReserve = change.getList().size();
-			boolean cadreReserveHasManagers = managersInCadreReserve != 0;
-			String result = cadreReserveHasManagers ? I18n.format("result.reserve.total", managersInCadreReserve)
-					: I18n.get("result.reserve.none");
-			managersCadreReserveResultLbl.setText(result);
-		});
-	}
-	// #endregion Initial Setup
 
 	// #region CRUD
 	@FXML
