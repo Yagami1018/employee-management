@@ -4,7 +4,9 @@ import static cu.uho.workers.controller.ControllerHelper.chooseFile;
 import static cu.uho.workers.controller.ControllerHelper.line;
 import static cu.uho.workers.controller.ControllerHelper.openForm;
 import static cu.uho.workers.controller.ControllerHelper.reloadWindow;
+import static cu.uho.workers.controller.ControllerHelper.setStatus;
 import static cu.uho.workers.controller.ControllerHelper.show;
+import static cu.uho.workers.controller.ControllerHelper.showStatus;
 import static cu.uho.workers.controller.ControllerHelper.switchLanguage;
 import static cu.uho.workers.controller.ControllerHelper.switchTheme;
 import static cu.uho.workers.controller.ControllerHelper.yesNo;
@@ -110,6 +112,7 @@ public class MainController {
 		editBtn.disableProperty().bind(noSelection);
 		deleteBtn.disableProperty().bind(noSelection);
 		detailsBtn.disableProperty().bind(noSelection);
+		showStatus(statusLbl);
 	}
 
 	private void refresh() {
@@ -230,7 +233,7 @@ public class MainController {
 			try {
 				service.add(w);
 				refresh();
-				statusLbl.setText(I18n.format("label.status.added", w.getName()));
+				setStatus(statusLbl, "label.status.added", w.getName());
 			} catch (DuplicateWorkerException e) {
 				Dialogs.show(AlertType.ERROR, I18n.format("enum.ValidationError.DUPLICATED_WORKER_ID", e.getId()));
 			}
@@ -243,7 +246,7 @@ public class MainController {
 		openForm(oldWorker).ifPresent(newWorker -> {
 			service.replace(oldWorker, newWorker);
 			refresh();
-			statusLbl.setText(I18n.format("label.status.updated", oldWorker.getName()));
+			setStatus(statusLbl, "label.status.updated", oldWorker.getName());
 		});
 	}
 
@@ -255,7 +258,7 @@ public class MainController {
 		var selected = workerTV.getSelectionModel().getSelectedItem();
 		service.remove(selected);
 		refresh();
-		statusLbl.setText(I18n.format("label.status.deleted", selected.getName()));
+		setStatus(statusLbl,"label.status.deleted", selected.getName());
 	}
 
 	@FXML
@@ -289,7 +292,7 @@ public class MainController {
 		try {
 			service.save();
 			service.modifiedProperty().set(false);
-			statusLbl.setText(I18n.format("label.status.saved", service.getOpened().toString()));
+			setStatus(statusLbl, "label.status.saved", service.getOpened().toString());
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
 		}
@@ -305,7 +308,7 @@ public class MainController {
 			service.save(f.toPath());
 			service.modifiedProperty().set(false);
 			service.currentFileProperty().set(f);
-			statusLbl.setText(I18n.format("label.status.saved", f.getPath()));
+			setStatus(statusLbl, "label.status.saved", f.getPath());
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
 		}
@@ -322,7 +325,7 @@ public class MainController {
 			refresh();
 			service.modifiedProperty().set(false);
 			service.currentFileProperty().set(f);
-			statusLbl.setText(I18n.format("label.status.loaded", f.getPath()));
+			setStatus(statusLbl, "label.status.loaded", f.getPath());
 		} catch (IOException | ClassNotFoundException e) {
 			Dialogs.show(AlertType.ERROR, e.getMessage());
 		}

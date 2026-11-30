@@ -13,6 +13,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Label;
 import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.stage.Modality;
@@ -23,6 +24,8 @@ public final class ControllerHelper {
 
 	private static Theme currentTheme = Theme.LIGHT;
 	private static Window window;
+	private static String statusKey;
+	private static Object[] statusArgs = new Object[0];
 
 	private ControllerHelper() {
 	}
@@ -108,6 +111,16 @@ public final class ControllerHelper {
 
 	public static String yesNo(boolean bool) {
 		return I18n.get(bool ? "answer.yes" : "answer.no");
+	}
+
+	public static void setStatus(Label lbl, String key, Object... args) {
+		statusKey = key;
+		statusArgs = args;
+		showStatus(lbl);
+	}
+
+	public static void showStatus(Label lbl) {
+		lbl.setText(statusKey == null ? "" : I18n.format(statusKey, statusArgs));
 	}
 
 }
