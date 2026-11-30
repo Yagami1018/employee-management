@@ -2,7 +2,7 @@
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="850.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.MainController">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="640.0" prefWidth="1080.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.MainController">
 	<center>
 		<TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
 			<Tab text="%tab.workers">
@@ -29,6 +29,9 @@
 						</bottom>
 						<center>
 							<TableView fx:id="workerTV" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+								<placeholder>
+									<Label text="%table.worker.empty"/>
+								</placeholder>
 								<columns>
 									<TableColumn fx:id="idCol" prefWidth="129.0" text="%table.col.id" />
 									<TableColumn fx:id="nameCol" prefWidth="183.0" text="%table.col.name" />
@@ -133,6 +136,9 @@
 											<Button fx:id="managerTViewToggleBtn" mnemonicParsing="false" onAction="#onConsultReserveManagers" text="%query.consult" />
 											<Label fx:id="managersCadreReserveResultLbl" wrapText="true" />
 											<TableView fx:id="managerTV" managed="false" maxWidth="-Infinity" prefHeight="200.0" prefWidth="400.0" visible="false">
+												<placeholder>
+													<Label text="%table.manager.empty"/>
+												</placeholder>
 												<columns>
 													<TableColumn fx:id="managersCol" editable="false" minWidth="50.0" prefWidth="200.0" resizable="false" text="%manager.col.name" />
 													<TableColumn fx:id="managedAreasCol" editable="false" minWidth="50.0" prefWidth="200.0" resizable="false" text="%manager.col.managed" />
