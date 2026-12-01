@@ -19,6 +19,7 @@ public class App extends Application {
 		ControllerHelper.setWindow(scene.getWindow());
 		stage.setTitle(I18n.get("app.title"));
 		stage.show();
+		ControllerHelper.lockMinSize(stage);
 	}
 
 	public static void main(String[] args) {

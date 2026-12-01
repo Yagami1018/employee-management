@@ -3,10 +3,12 @@ package cu.uho.workers.model;
 import java.io.Serializable;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.Period;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -14,7 +16,7 @@ import java.util.Objects;
  */
 public abstract sealed class Worker implements Serializable permits Laborer, Technician, Manager {
 
-	private static final long serialVersionUID = 0L;
+	private static final long serialVersionUID = 1L;
 
 	private static LocalDate birthdate(String id) {
 		int yy = Integer.parseInt(id.substring(0, 2));
@@ -33,7 +35,7 @@ public abstract sealed class Worker implements Serializable permits Laborer, Tec
 	private final String name;
 	private final Sex sex;
 	private final String address;
-	private final List<Double> evaluations = new ArrayList<>();
+	private final Map<Integer, EnumMap<Month, Double>> evaluations = new HashMap<>();
 
 	public Worker(String id, String name, Sex sex, String address) {
 		if (id == null || !id.matches("\\d{11}")) {
@@ -52,15 +54,17 @@ public abstract sealed class Worker implements Serializable permits Laborer, Tec
 		this.address = address == null ? "" : address;
 	}
 
-	public void addEvaluation(double evaluation) {
-		if (evaluation < 0) {
+	public void setEvaluation(int year, Month month, double value) {
+		if (value < 0) {
 			throw new InvalidWorkerDataException(ValidationError.NEGATIVE_EVALUATION);
 		}
-		evaluations.add(evaluation);
+		evaluations.computeIfAbsent(year, _ -> new EnumMap<>(Month.class)).put(month, value);
 	}
 
-	public List<Double> getEvaluations() {
-		return Collections.unmodifiableList(evaluations);
+	public Map<Integer, Map<Month, Double>> getEvaluations() {
+		Map<Integer, Map<Month, Double>> copy = new HashMap<>();
+		evaluations.forEach((year, months) -> copy.put(year, Collections.unmodifiableMap(months)));
+		return Collections.unmodifiableMap(copy);
 	}
 
 	public String getId() {
@@ -86,7 +90,8 @@ public abstract sealed class Worker implements Serializable permits Laborer, Tec
 	public abstract Category getCategory();
 
 	public double getAverage() {
-		return evaluations.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+		return evaluations.values().stream().flatMap(m -> m.values().stream()).mapToDouble(Double::doubleValue)
+				.average().orElse(0.0);
 	}
 
 	@Override

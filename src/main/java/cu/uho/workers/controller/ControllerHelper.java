@@ -8,6 +8,7 @@ import java.util.Optional;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.service.WorkerService;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -39,6 +40,25 @@ public final class ControllerHelper {
 		n.setManaged(on);
 	}
 
+	static void makeReadOnly(Node... nodes) {
+		for (Node node : nodes) {
+			node.setMouseTransparent(true);
+			node.setFocusTraversable(false);
+		}
+	}
+
+	public static void lockMinSize(Stage stage) {
+		Runnable apply = () -> {
+			stage.setMinWidth(stage.getWidth());
+			stage.setMinHeight(stage.getHeight());
+		};
+		if (stage.isShowing()) {
+			Platform.runLater(apply);
+		} else {
+			stage.setOnShown(_ -> Platform.runLater(apply));
+		}
+	}
+
 	public static Optional<Worker> openForm(Worker toEdit) {
 		try {
 			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/worker-form.fxml"),
@@ -53,11 +73,33 @@ public final class ControllerHelper {
 			stage.initOwner(window);
 			stage.initModality(Modality.WINDOW_MODAL);
 			stage.setScene(new Scene(root));
+			lockMinSize(stage);
 			stage.showAndWait();
 			return form.getResult();
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, e.getMessage());
 			return Optional.empty();
+		}
+	}
+
+	public static void showDetails(Worker toShow) {
+		try {
+			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/details.fxml"),
+					I18n.getBundle());
+			Parent root = loader.load();
+			switchTheme(root);
+			DetailsController details = loader.getController();
+			details.setWorker(toShow);
+
+			var stage = new Stage();
+			stage.setTitle(I18n.get("details.title"));
+			stage.initOwner(window);
+			stage.initModality(Modality.WINDOW_MODAL);
+			stage.setScene(new Scene(root));
+			lockMinSize(stage);
+			stage.showAndWait();
+		} catch (IOException e) {
+			Dialogs.show(AlertType.ERROR, e.getMessage());
 		}
 	}
 

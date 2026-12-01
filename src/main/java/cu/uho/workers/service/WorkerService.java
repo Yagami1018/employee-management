@@ -27,7 +27,8 @@ public class WorkerService {
 	private Path opened;
 	private final ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(
 			"cu.uho.workers.model.*;java.util.ArrayList;java.lang.Object;"
-					+ "java.lang.Number;java.lang.Double;java.lang.Enum;!*");
+					+ "java.util.HashMap;java.util.EnumMap;java.util.Map$Entry;"
+					+ "java.lang.Number;java.lang.Integer;java.lang.Double;java.lang.Enum;java.time.Month;!*");
 	private final List<Worker> workers = new ArrayList<>();
 	private final List<Manager> managers = new ArrayList<>();
 	private final BooleanProperty modified = new SimpleBooleanProperty(false);

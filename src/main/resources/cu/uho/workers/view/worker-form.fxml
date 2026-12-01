@@ -2,7 +2,7 @@
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox prefHeight="640.0" prefWidth="600.0" spacing="12.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.WorkerFormController">
+<VBox prefHeight="640.0" prefWidth="450.0" spacing="12.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.WorkerFormController">
     <padding>
         <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
     </padding>
@@ -13,37 +13,62 @@
                 <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" prefWidth="100.0" />
             </columnConstraints>
             <children>
-                <Label text="Category" />
-                <Label text="Id" GridPane.rowIndex="1" />
-                <Label text="Address" GridPane.rowIndex="4" />
+                <Label text="%label.category" />
+                <Label text="%label.id" GridPane.rowIndex="1" />
+                <Label text="%label.name" GridPane.rowIndex="2" />
+                <Label text="%label.address" GridPane.rowIndex="4" />
+                <Label text="%label.sex" GridPane.rowIndex="3" />
                 <ComboBox fx:id="categoryCB" maxWidth="1.7976931348623157E308" prefWidth="150.0" GridPane.columnIndex="1" />
-                <TextField fx:id="idTF" promptText="11 digits" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                <TextField fx:id="addressTF" GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                <Label text="Sex" GridPane.rowIndex="3" />
+                <TextField fx:id="idTF" promptText="%prompt.digits" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                <TextField fx:id="nameTF" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                 <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="15.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
                     <children>
-                        <RadioButton fx:id="femaleRB" mnemonicParsing="false" text="Female">
+                        <RadioButton fx:id="femaleRB" mnemonicParsing="false" text="%enum.Sex.FEMALE">
                             <toggleGroup>
                                 <ToggleGroup fx:id="genderGroup" />
                             </toggleGroup>
                         </RadioButton>
-                        <RadioButton fx:id="maleRB" mnemonicParsing="false" text="Male" toggleGroup="$genderGroup" />
+                        <RadioButton fx:id="maleRB" mnemonicParsing="false" text="%enum.Sex.MALE" toggleGroup="$genderGroup" />
                     </children>
                 </HBox>
-                <Label text="Name" GridPane.rowIndex="2" />
-                <TextField fx:id="nameTF" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                <TextArea fx:id="addressTA" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="4" />
             </children>
+            <rowConstraints>
+                <RowConstraints />
+                <RowConstraints />
+                <RowConstraints />
+                <RowConstraints />
+                <RowConstraints />
+            </rowConstraints>
         </GridPane>
-        <TitledPane animated="false" collapsible="false" text="Monthly Evaluations" VBox.vgrow="ALWAYS">
+        <TitledPane animated="false" collapsible="false" text="%listview.monthly.evaluations" VBox.vgrow="ALWAYS">
             <content>
-                <HBox prefWidth="450.0" spacing="10.0">
+                <HBox prefWidth="250.0" spacing="10.0">
                     <children>
-                        <ListView fx:id="evaluationsLV" HBox.hgrow="ALWAYS" />
-                        <VBox prefHeight="200.0" prefWidth="130.0" spacing="8.0">
+                        <VBox spacing="8.0" HBox.hgrow="ALWAYS">
                             <children>
-                                <TextField fx:id="evaluationTF" minWidth="130.0" prefWidth="130.0" promptText="Add Evaluation" />
-                                <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onAddEvaluation" text="Add" />
-                                <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onRemoveEvaluation" text="Remove" />
+                                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                    <children>
+                                        <Label text="%label.year" />
+                                        <Spinner fx:id="yearSpinner" prefWidth="90.0" />
+                                    </children>
+                                </HBox>
+                                <TableView fx:id="evaluationsTV" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="monthsCol" editable="false" prefWidth="163.0" sortable="false" text="%table.col.months" />
+                                        <TableColumn fx:id="evaluationsCol" editable="false" prefWidth="108.0" text="%table.col.evaluations" />
+                                    </columns>
+                                    <columnResizePolicy>
+                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                    </columnResizePolicy>
+                                </TableView>
+                            </children>
+                        </VBox>
+                        <VBox prefHeight="200.0" prefWidth="110.0" spacing="8.0">
+                            <children>
+                                <TextField fx:id="evaluationTF" minWidth="110.0" onAction="#onEditEvaluation" prefWidth="110.0" promptText="%textfield.add.evaluation" />
+                                <Button fx:id="editEvaluationBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onEditEvaluation" text="%listview.monthly.evaluations.add" />
+                                <Button fx:id="removeEvaluationBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onRemoveEvaluation" text="%listview.monthly.evaluations.remove" />
                             </children>
                         </VBox>
                     </children>
@@ -54,8 +79,8 @@
             <children>
                 <VBox fx:id="technicianPane" managed="false" prefWidth="100.0" spacing="10.0" visible="false">
                     <children>
-                        <CheckBox fx:id="anirMemberChk" mnemonicParsing="false" text="Is Anir Member" />
-                        <CheckBox fx:id="postgraduateStudiesChk" mnemonicParsing="false" text="Has postgraduate Studies" />
+                        <CheckBox fx:id="anirMemberChk" mnemonicParsing="false" text="%details.anirMember" />
+                        <CheckBox fx:id="postgraduateStudiesChk" mnemonicParsing="false" text="%details.postgraduateStudies" />
                     </children>
                 </VBox>
                 <GridPane fx:id="laborerPane" hgap="10.0" vgap="10.0" visible="true">
@@ -68,33 +93,37 @@
                         <RowConstraints vgrow="SOMETIMES" />
                     </rowConstraints>
                     <children>
-                        <Label text="Salary Group" />
+                        <Label text="%details.salaryGroup" />
                         <Spinner fx:id="salaryGroupSpinner" editable="true" prefWidth="80.0" GridPane.columnIndex="1">
                             <valueFactory>
                                 <SpinnerValueFactory.IntegerSpinnerValueFactory initialValue="1" max="17" min="1" />
                             </valueFactory>
                         </Spinner>
-                        <CheckBox fx:id="rotatingShiftsChk" mnemonicParsing="false" text="Has Rotating Shifts" GridPane.columnSpan="2" GridPane.rowIndex="1" />
+                        <CheckBox fx:id="rotatingShiftsChk" mnemonicParsing="false" text="%details.rotatingShifts" GridPane.columnSpan="2" GridPane.rowIndex="1" />
                     </children>
                 </GridPane>
-                <GridPane fx:id="managerPane" hgap="10.0" managed="false" visible="false" vgap="10.0">
+                <GridPane fx:id="managerPane" hgap="10.0" managed="false" vgap="10.0" visible="false">
                     <columnConstraints>
                         <ColumnConstraints hgrow="SOMETIMES" />
                         <ColumnConstraints hgrow="ALWAYS" />
                     </columnConstraints>
                     <children>
-                        <Label text="Managed Area:" />
+                        <Label text="%details.managedArea" />
                         <TextField fx:id="managedAreaTF" GridPane.columnIndex="1" />
-                        <CheckBox fx:id="inCadreReserveChk" mnemonicParsing="false" text="Is in cadre reserve" GridPane.columnSpan="2" GridPane.rowIndex="1" />
+                        <CheckBox fx:id="inCadreReserveChk" mnemonicParsing="false" text="%details.cadreReserve" GridPane.columnSpan="2" GridPane.rowIndex="1" />
                     </children>
+                    <rowConstraints>
+                        <RowConstraints />
+                        <RowConstraints />
+                    </rowConstraints>
                 </GridPane>
             </children>
         </StackPane>
         <Separator prefWidth="200.0" />
         <HBox alignment="CENTER_RIGHT" fillHeight="false" prefWidth="200.0" spacing="10.0">
             <children>
-                <Button defaultButton="true" mnemonicParsing="false" onAction="#onAccept" text="Accept" />
-                <Button cancelButton="true" mnemonicParsing="false" onAction="#onCancel" text="Cancel" />
+                <Button defaultButton="true" mnemonicParsing="false" onAction="#onAccept" text="%button.yes" />
+                <Button cancelButton="true" mnemonicParsing="false" onAction="#onCancel" text="%button.no" />
             </children>
         </HBox>
     </children>

@@ -5,10 +5,10 @@ import static cu.uho.workers.controller.ControllerHelper.line;
 import static cu.uho.workers.controller.ControllerHelper.openForm;
 import static cu.uho.workers.controller.ControllerHelper.reloadWindow;
 import static cu.uho.workers.controller.ControllerHelper.setStatus;
+import static cu.uho.workers.controller.ControllerHelper.showDetails;
 import static cu.uho.workers.controller.ControllerHelper.showStatus;
 import static cu.uho.workers.controller.ControllerHelper.switchLanguage;
 import static cu.uho.workers.controller.ControllerHelper.switchTheme;
-import static cu.uho.workers.controller.ControllerHelper.yesNo;
 import static cu.uho.workers.controller.QueryPanel.setupWorkerSelector;
 import static cu.uho.workers.controller.QueryPanel.showAgeAverage;
 import static cu.uho.workers.controller.QueryPanel.showAnirAverage;
@@ -22,9 +22,7 @@ import static cu.uho.workers.controller.TableSetup.setupWorkersFilter;
 import java.io.IOException;
 
 import cu.uho.workers.i18n.I18n;
-import cu.uho.workers.model.Laborer;
 import cu.uho.workers.model.Manager;
-import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.service.DuplicateWorkerException;
 import cu.uho.workers.service.WorkerService;
@@ -156,26 +154,7 @@ public class MainController {
 
 	@FXML
 	private void onDetailsWorker() {
-		Worker w = workerTV.getSelectionModel().getSelectedItem();
-		String specific = switch (w) {
-			case Laborer l -> line("details.salaryGroup", l.getSalaryGroup()) + "\n"
-					+ line("details.rotatingShifts", yesNo(l.hasRotatingShifts()));
-			case Technician t -> line("details.anirMember", yesNo(t.isAnirMember())) + "\n"
-					+ line("details.postgraduateStudies", yesNo(t.hasPostGraduateStudies()));
-			case Manager m -> line("details.managedArea", m.getManagedArea()) + "\n"
-					+ line("details.cadreReserve", yesNo(m.isInCadreReserve()));
-		};
-		String text = String.join("\n",
-				line("table.col.id", w.getId()),
-				line("table.col.name", w.getName()),
-				line("table.col.sex", I18n.label(w.getSex())),
-				line("table.col.age", w.getAge()),
-				line("table.col.address", w.getAddress()),
-				line("table.col.category", I18n.label(w.getCategory())),
-				specific,
-				line("details.evaluations", w.getEvaluations()),
-				line("table.col.average", I18n.decimal(w.getAverage(), 2)));
-		Dialogs.show(AlertType.INFORMATION, text);
+		showDetails(workerTV.getSelectionModel().getSelectedItem());
 	}
 	// #endregion CRUD
 
