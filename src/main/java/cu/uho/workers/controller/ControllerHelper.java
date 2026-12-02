@@ -114,11 +114,27 @@ public final class ControllerHelper {
 	}
 
 	public static File chooseFile(boolean forSaving) {
-		return FileDialog.show(window, forSaving);
-		// FileChooser fc = new FileChooser();
-		// fc.setTitle(I18n.get(forSaving ? "file.save.title" : "file.load.title"));
-		// fc.getExtensionFilters().add(new ExtensionFilter(I18n.get("file.filter"), "*.dat"));
-		// return forSaving ? fc.showSaveDialog(window) : fc.showOpenDialog(window);
+		try {
+			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/file-dialog.fxml"),
+					I18n.getBundle());
+			Parent root = loader.load();
+			switchTheme(root);
+			FileDialogController dialog = loader.getController();
+			dialog.setup(forSaving);
+
+			var stage = new Stage();
+			stage.setTitle(I18n.get(forSaving ? "file.save.title" : "file.load.title"));
+			stage.initOwner(window);
+			stage.initModality(Modality.WINDOW_MODAL);
+			stage.setScene(new Scene(root));
+			stage.setMinWidth(480);
+			stage.setMinHeight(320);
+			stage.showAndWait();
+			return dialog.getResult();
+		} catch (IOException e) {
+			Dialogs.show(AlertType.ERROR, e.getMessage());
+			return null;
+		}
 	}
 
 	public static void setWindow(Window window) {
