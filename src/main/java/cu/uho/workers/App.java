@@ -1,8 +1,11 @@
 package cu.uho.workers;
 
+import static cu.uho.workers.controller.ControllerHelper.installCloseGuard;
+import static cu.uho.workers.controller.ControllerHelper.lockMinSize;
+import static cu.uho.workers.controller.ControllerHelper.setWindow;
+
 import java.io.IOException;
 
-import cu.uho.workers.controller.ControllerHelper;
 import cu.uho.workers.controller.MainController;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.service.WorkerService;
@@ -17,11 +20,11 @@ public class App extends Application {
 		var service = new WorkerService();
 		var scene = new Scene(MainController.createView(service));
 		stage.setScene(scene);
-		ControllerHelper.setWindow(scene.getWindow());
-		ControllerHelper.installCloseGuard(stage, service);
+		setWindow(stage);
+		installCloseGuard(stage, service);
 		stage.setTitle(I18n.get("app.title"));
 		stage.show();
-		ControllerHelper.lockMinSize(stage);
+		lockMinSize(stage);
 	}
 
 	public static void main(String[] args) {

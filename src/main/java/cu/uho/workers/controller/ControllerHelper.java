@@ -8,6 +8,7 @@ import java.util.Optional;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.service.WorkerService;
+import javafx.application.ColorScheme;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -23,7 +24,8 @@ import javafx.stage.Window;
 
 public final class ControllerHelper {
 
-	private static Theme currentTheme = Theme.LIGHT;
+	private static final ColorScheme COLOR_SCHEME_SYSTEM = Platform.getPreferences().getColorScheme();
+	private static Theme currentTheme = COLOR_SCHEME_SYSTEM == ColorScheme.LIGHT ? Theme.LIGHT : Theme.DARK;
 	private static Window window;
 	private static String statusKey;
 	private static Object[] statusArgs = new Object[0];
@@ -149,7 +151,7 @@ public final class ControllerHelper {
 		try {
 			var scene = new Scene(MainController.createView(service));
 			switchTheme(scene.getRoot());
-			var stage = ((Stage) window);
+			var stage = (Stage) window;
 			stage.setTitle(I18n.get("app.title"));
 			stage.setScene(scene);
 		} catch (IOException e) {

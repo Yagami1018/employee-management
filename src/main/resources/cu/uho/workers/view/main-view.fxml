@@ -2,6 +2,7 @@
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.input.*?>
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="640.0" prefWidth="1280.0" stylesheets="@Styles.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cu.uho.workers.controller.MainController">
 	<center>
 		<TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
@@ -33,7 +34,7 @@
 						<center>
 							<TableView fx:id="workerTV" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
 								<placeholder>
-									<Label text="%table.worker.empty"/>
+									<Label text="%table.worker.empty" />
 								</placeholder>
 								<columns>
 									<TableColumn fx:id="idCol" prefWidth="129.0" text="%table.col.id" />
@@ -140,7 +141,7 @@
 											<Label fx:id="managersCadreReserveResultLbl" wrapText="true" />
 											<TableView fx:id="managerTV" managed="false" maxWidth="-Infinity" prefHeight="200.0" prefWidth="400.0" visible="false">
 												<placeholder>
-													<Label text="%table.manager.empty"/>
+													<Label text="%table.manager.empty" />
 												</placeholder>
 												<columns>
 													<TableColumn fx:id="managersCol" editable="false" minWidth="50.0" prefWidth="200.0" resizable="false" text="%manager.col.name" />
@@ -165,11 +166,53 @@
 			<menus>
 				<Menu mnemonicParsing="false" text="%menu.file">
 					<items>
-						<MenuItem fx:id="saveMI" mnemonicParsing="false" onAction="#onSave" text="%menu.file.save" />
-						<MenuItem fx:id="saveAsMI" mnemonicParsing="false" onAction="#onSaveAs" text="%menu.file.saveAs" />
-						<MenuItem mnemonicParsing="false" onAction="#onLoad" text="%menu.file.load" />
+						<MenuItem fx:id="saveMI" mnemonicParsing="false" onAction="#onSave" text="%menu.file.save" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="S" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
+						<MenuItem fx:id="saveAsMI" mnemonicParsing="false" onAction="#onSaveAs" text="%menu.file.saveAs" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="S" control="UP" meta="UP" shift="DOWN" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
+						<MenuItem mnemonicParsing="false" onAction="#onLoad" text="%menu.file.load" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="O" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
 						<SeparatorMenuItem mnemonicParsing="false" />
 						<MenuItem mnemonicParsing="false" onAction="#onClose" text="%menu.file.close" />
+					</items>
+				</Menu>
+				<Menu mnemonicParsing="false" text="%menu.edit">
+					<items>
+						<MenuItem fx:id="undoMI" mnemonicParsing="false" onAction="#onUndo" text="%menu.edit.undo" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="Z" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
+						<MenuItem fx:id="redoMI" mnemonicParsing="false" onAction="#onRedo" text="%menu.edit.redo" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="Y" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
+						<SeparatorMenuItem mnemonicParsing="false" />
+						<MenuItem fx:id="newMI" mnemonicParsing="false" onAction="#onNewWorker" text="%button.new" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="N" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
+						<MenuItem fx:id="editMI" mnemonicParsing="false" onAction="#onEditWorker" text="%button.edit" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="E" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
+						<MenuItem fx:id="deleteMI" mnemonicParsing="false" onAction="#onDeleteWorker" text="%button.delete" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="D" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
 					</items>
 				</Menu>
 				<Menu mnemonicParsing="false" text="%menu.options">

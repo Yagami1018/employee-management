@@ -64,13 +64,15 @@ public class MainController {
 		FXMLLoader loader = new FXMLLoader(MainController.class.getResource("/cu/uho/workers/view/main-view.fxml"),
 				I18n.getBundle());
 		loader.setControllerFactory(_ -> new MainController(service));
-		return loader.load();
+		Parent root = loader.load();
+		switchTheme(root);
+		return root;
 	}
 
 	// #endregion Static Fields
 
 	// #region Instance Fields
-	@FXML private MenuItem saveMI, saveAsMI;
+	@FXML private MenuItem saveMI, saveAsMI, redoMI, undoMI, newMI, editMI, deleteMI;
 	@FXML private TextField searchTF;
 	@FXML private TableView<Worker> workerTV;
 	@FXML private ComboBox<CategoryFilter> categoryFilterCB;
@@ -100,13 +102,17 @@ public class MainController {
 		setupManagersTable(managerTV, managersCol, managedAreasCol, managers, managersCadreReserveResultLbl);
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
 		refresh();
-		saveMI.disableProperty().bind(service.currentFileProperty().isNull().or(Bindings.isEmpty(workers))
-				.or(service.modifiedProperty().not()));
 		undoBtn.disableProperty().bind(service.canUndoProperty().not());
 		redoBtn.disableProperty().bind(service.canRedoProperty().not());
+		undoMI.disableProperty().bind(service.canUndoProperty().not());
+		redoMI.disableProperty().bind(service.canRedoProperty().not());
+		saveMI.disableProperty().bind(service.currentFileProperty().isNull().or(Bindings.isEmpty(workers))
+				.or(service.modifiedProperty().not()));
 		saveAsMI.disableProperty().bind(Bindings.isEmpty(workers));
 		editBtn.disableProperty().bind(noSelection);
+		editMI.disableProperty().bind(noSelection);
 		deleteBtn.disableProperty().bind(noSelection);
+		deleteMI.disableProperty().bind(noSelection);
 		detailsBtn.disableProperty().bind(noSelection);
 		showStatus(statusLbl);
 	}
