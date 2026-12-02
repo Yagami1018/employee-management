@@ -49,8 +49,10 @@ public final class ControllerHelper {
 
 	public static void lockMinSize(Stage stage) {
 		Runnable apply = () -> {
-			stage.setMinWidth(stage.getWidth());
-			stage.setMinHeight(stage.getHeight());
+			Scene scene = stage.getScene();
+			Parent root = scene.getRoot();
+			stage.setMinWidth(root.prefWidth(-1) + stage.getWidth() - scene.getWidth());
+			stage.setMinHeight(root.prefHeight(-1) + stage.getHeight() - scene.getHeight());
 		};
 		if (stage.isShowing()) {
 			Platform.runLater(apply);
