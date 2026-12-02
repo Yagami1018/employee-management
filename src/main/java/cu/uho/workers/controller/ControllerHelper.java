@@ -153,10 +153,6 @@ public final class ControllerHelper {
 		return I18n.get(labelKey) + ": " + value;
 	}
 
-	public static String yesNo(boolean bool) {
-		return I18n.get(bool ? "answer.yes" : "answer.no");
-	}
-
 	public static void setStatus(Label lbl, String key, Object... args) {
 		statusKey = key;
 		statusArgs = args;

@@ -11,6 +11,9 @@
 						<bottom>
 							<HBox alignment="CENTER_RIGHT" prefHeight="25.0" prefWidth="200.0" spacing="20.0" BorderPane.alignment="CENTER">
 								<children>
+									<Button fx:id="undoBtn" mnemonicParsing="false" onAction="#onUndo" text="%button.undo" />
+									<Button fx:id="redoBtn" mnemonicParsing="false" onAction="#onRedo" text="%button.redo" />
+									<Region HBox.hgrow="ALWAYS" />
 									<Button fx:id="newBtn" mnemonicParsing="false" onAction="#onNewWorker" text="%button.new" />
 									<Button fx:id="editBtn" mnemonicParsing="false" onAction="#onEditWorker" text="%button.edit" />
 									<Button fx:id="deleteBtn" mnemonicParsing="false" onAction="#onDeleteWorker" text="%button.delete" />

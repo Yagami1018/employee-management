@@ -7,8 +7,10 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.List;
 
 import cu.uho.workers.i18n.I18n;
@@ -17,9 +19,9 @@ import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
-import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 
 public class WorkerService {
@@ -31,23 +33,27 @@ public class WorkerService {
 					+ "java.lang.Number;java.lang.Integer;java.lang.Double;java.lang.Enum;java.time.Month;!*");
 	private final List<Worker> workers = new ArrayList<>();
 	private final List<Manager> managers = new ArrayList<>();
-	private final BooleanProperty modified = new SimpleBooleanProperty(false);
 	private final ObjectProperty<File> currentFile = new SimpleObjectProperty<>(null);
-
-	public void add(Worker worker) throws DuplicateWorkerException {
-		boolean hasDuplicatedId = workers.stream().map(Worker::getId).anyMatch(w -> w.equals(worker.getId()));
-		if (hasDuplicatedId) {
-			throw new DuplicateWorkerException(ValidationError.DUPLICATED_WORKER_ID, worker.getId());
-		}
-		workers.add(worker);
-	}
+	private final ReadOnlyBooleanWrapper modified = new ReadOnlyBooleanWrapper(false);
+	private final ReadOnlyBooleanWrapper canUndo = new ReadOnlyBooleanWrapper(false);
+	private final ReadOnlyBooleanWrapper canRedo = new ReadOnlyBooleanWrapper(false);
+	private final Deque<List<Worker>> undoStack = new ArrayDeque<>();
+	private final Deque<List<Worker>> redoStack = new ArrayDeque<>();
 
 	public Path getOpened() {
 		return opened;
 	}
 
-	public BooleanProperty modifiedProperty() {
+	public ReadOnlyBooleanProperty modifiedProperty() {
 		return modified;
+	}
+
+	public ReadOnlyBooleanProperty canUndoProperty() {
+		return canUndo;
+	}
+
+	public ReadOnlyBooleanProperty canRedoProperty() {
+		return canRedo;
 	}
 
 	public ObjectProperty<File> currentFileProperty() {
@@ -73,17 +79,31 @@ public class WorkerService {
 		return Collections.unmodifiableList(managers);
 	}
 
+	public void add(Worker worker) throws DuplicateWorkerException {
+		boolean hasDuplicatedId = workers.stream().map(Worker::getId).anyMatch(w -> w.equals(worker.getId()));
+		if (hasDuplicatedId) {
+			throw new DuplicateWorkerException(ValidationError.DUPLICATED_WORKER_ID, worker.getId());
+		}
+		record();
+		workers.add(worker);
+	}
+
 	public void remove(Worker w) {
+		if (!workers.contains(w)) {
+			return;
+		}
+		record();
 		workers.remove(w);
 	}
-	// #endregion CRUD
 
 	public void replace(Worker oldWorker, Worker newWorker) {
 		int i = workers.indexOf(oldWorker);
 		if (i >= 0) {
+			record();
 			workers.set(i, newWorker);
 		}
 	}
+	// #endregion CRUD
 
 	// #region Serialization
 	public void save(Path path) throws IOException {
@@ -92,13 +112,15 @@ public class WorkerService {
 		}
 		try (var out = new ObjectOutputStream(Files.newOutputStream(path))) {
 			out.writeObject(new ArrayList<>(workers));
+			opened = path;
+			clearHistory();
 		}
-		opened = path;
 	}
 
 	public void save() throws IOException {
 		try (var out = new ObjectOutputStream(Files.newOutputStream(opened))) {
 			out.writeObject(new ArrayList<>(workers));
+			clearHistory();
 		}
 	}
 
@@ -116,10 +138,11 @@ public class WorkerService {
 				}
 				loaded.add(w);
 			}
+			workers.clear();
+			workers.addAll(loaded);
+			opened = path;
+			clearHistory();
 		}
-		workers.clear();
-		workers.addAll(loaded);
-		opened = path;
 	}
 	// #endregion Serialization
 
@@ -147,6 +170,44 @@ public class WorkerService {
 		return workers.stream().filter(Technician.class::isInstance).map(Technician.class::cast)
 				.filter(Technician::isAnirMember).mapToDouble(Worker::getAverage).average().orElse(0.0);
 	}
+	// #endregion predefined queries
 
-	// //#endregion predefined queries
+	// #region history
+	private void record() {
+		undoStack.push(List.copyOf(workers));
+		redoStack.clear();
+		updateFlags();
+	}
+
+	private void clearHistory() {
+		undoStack.clear();
+		redoStack.clear();
+		updateFlags();
+	}
+
+	private void updateFlags() {
+		canUndo.set(!undoStack.isEmpty());
+		canRedo.set(!redoStack.isEmpty());
+		modified.set(!undoStack.isEmpty());
+	}
+
+	public void undo() {
+		travel(undoStack, redoStack);
+	}
+
+	public void redo() {
+		travel(redoStack, undoStack);
+	}
+
+	private <D extends Deque<List<Worker>>> void travel(D from, D to) {
+		if (from.isEmpty()) {
+			return;
+		}
+		to.push(List.copyOf(workers));
+		workers.clear();
+		workers.addAll(from.pop());
+		updateFlags();
+	}
+
+	// #endregion history
 }

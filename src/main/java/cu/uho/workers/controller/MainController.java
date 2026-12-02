@@ -30,7 +30,6 @@ import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -71,22 +70,22 @@ public class MainController {
 	// #endregion Static Fields
 
 	// #region Instance Fields
-	private final WorkerService service;
-	private ObservableList<Worker> workers = FXCollections.observableArrayList();
-	private ObservableList<Manager> managers = FXCollections.observableArrayList();
 	@FXML private MenuItem saveMI, saveAsMI;
 	@FXML private TextField searchTF;
 	@FXML private TableView<Worker> workerTV;
 	@FXML private ComboBox<CategoryFilter> categoryFilterCB;
 	@FXML private TableColumn<Worker, String> idCol, nameCol, ageCol, sexCol, addressCol, categoryCol;
 	@FXML private TableColumn<Worker, Number> averageCol;
-	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn, managerTViewToggleBtn;
+	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn, managerTViewToggleBtn, redoBtn, undoBtn;
 	@FXML private Label statusLbl, shiftsResultLbl, workersAgeResultLbl;
 	@FXML private Label workersRankResultLbl, anirAverageResultLbl, managersCadreReserveResultLbl;
 	@FXML private TableView<Manager> managerTV;
 	@FXML private TableColumn<Manager, String> managersCol, managedAreasCol;
 	@FXML private ComboBox<Worker> workersCB;
 	@FXML private Spinner<Integer> ageGroupSpinner;
+	private final WorkerService service;
+	private ObservableList<Worker> workers = FXCollections.observableArrayList();
+	private ObservableList<Manager> managers = FXCollections.observableArrayList();
 	// #endregion Instance Fields
 
 	private MainController(WorkerService service) {
@@ -101,9 +100,10 @@ public class MainController {
 		setupManagersTable(managerTV, managersCol, managedAreasCol, managers, managersCadreReserveResultLbl);
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
 		refresh();
-		workers.addListener((ListChangeListener<Worker>) c -> service.modifiedProperty().set(true));
 		saveMI.disableProperty().bind(service.currentFileProperty().isNull().or(Bindings.isEmpty(workers))
 				.or(service.modifiedProperty().not()));
+		undoBtn.disableProperty().bind(service.canUndoProperty().not());
+		redoBtn.disableProperty().bind(service.canRedoProperty().not());
 		saveAsMI.disableProperty().bind(Bindings.isEmpty(workers));
 		editBtn.disableProperty().bind(noSelection);
 		deleteBtn.disableProperty().bind(noSelection);
@@ -163,7 +163,6 @@ public class MainController {
 	private void onSave() {
 		try {
 			service.save();
-			service.modifiedProperty().set(false);
 			setStatus(statusLbl, "label.status.saved", service.getOpened().toString());
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
@@ -178,7 +177,6 @@ public class MainController {
 		}
 		try {
 			service.save(f.toPath());
-			service.modifiedProperty().set(false);
 			service.currentFileProperty().set(f);
 			setStatus(statusLbl, "label.status.saved", f.getPath());
 		} catch (IOException e) {
@@ -195,7 +193,6 @@ public class MainController {
 		try {
 			service.load(f.toPath());
 			refresh();
-			service.modifiedProperty().set(false);
 			service.currentFileProperty().set(f);
 			setStatus(statusLbl, "label.status.loaded", f.getPath());
 		} catch (IOException | ClassNotFoundException e) {
@@ -281,8 +278,22 @@ public class MainController {
 
 	@FXML
 	private void onConsultReserveManagers() {
-		toggleReserveManagers(managerTViewToggleBtn, managerTV, managers, anirAverageResultLbl);
+		toggleReserveManagers(managerTViewToggleBtn, managerTV, managers, managersCadreReserveResultLbl);
 	}
 	// #endregion Queries
+
+	@FXML
+	private void onRedo() {
+		service.redo();
+		refresh();
+		setStatus(statusLbl, "label.status.redone");
+	}
+
+	@FXML
+	private void onUndo() {
+		service.undo();
+		refresh();
+		setStatus(statusLbl, "label.status.undone");
+	}
 
 }
