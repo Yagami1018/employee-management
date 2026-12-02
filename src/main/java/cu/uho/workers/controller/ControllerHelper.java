@@ -16,8 +16,6 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Label;
-import javafx.stage.FileChooser;
-import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -116,10 +114,11 @@ public final class ControllerHelper {
 	}
 
 	public static File chooseFile(boolean forSaving) {
-		FileChooser fc = new FileChooser();
-		fc.setTitle(I18n.get(forSaving ? "file.save.title" : "file.load.title"));
-		fc.getExtensionFilters().add(new ExtensionFilter(I18n.get("file.filter"), "*.dat"));
-		return forSaving ? fc.showSaveDialog(window) : fc.showOpenDialog(window);
+		return FileDialog.show(window, forSaving);
+		// FileChooser fc = new FileChooser();
+		// fc.setTitle(I18n.get(forSaving ? "file.save.title" : "file.load.title"));
+		// fc.getExtensionFilters().add(new ExtensionFilter(I18n.get("file.filter"), "*.dat"));
+		// return forSaving ? fc.showSaveDialog(window) : fc.showOpenDialog(window);
 	}
 
 	public static void setWindow(Window window) {
