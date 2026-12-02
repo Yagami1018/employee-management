@@ -46,7 +46,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.WindowEvent;
 
 public class MainController {
-
+	
 	// #region Static Fields
 	/**
 	 * This method creates the scene graph from the view and and returns it to be
@@ -72,7 +72,7 @@ public class MainController {
 	// #endregion Static Fields
 
 	// #region Instance Fields
-	@FXML private MenuItem saveMI, saveAsMI, redoMI, undoMI, newMI, editMI, deleteMI;
+	@FXML private MenuItem saveMI, saveAsMI, redoMI, undoMI, newMI, editMI, deleteMI, detailsMI;
 	@FXML private TextField searchTF;
 	@FXML private TableView<Worker> workerTV;
 	@FXML private ComboBox<CategoryFilter> categoryFilterCB;
@@ -114,6 +114,7 @@ public class MainController {
 		deleteBtn.disableProperty().bind(noSelection);
 		deleteMI.disableProperty().bind(noSelection);
 		detailsBtn.disableProperty().bind(noSelection);
+		detailsMI.disableProperty().bind(noSelection);
 		showStatus(statusLbl);
 	}
 

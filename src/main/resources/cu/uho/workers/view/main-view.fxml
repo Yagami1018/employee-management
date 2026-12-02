@@ -213,6 +213,11 @@
 								<KeyCodeCombination alt="UP" code="D" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
 							</accelerator>
 						</MenuItem>
+						<MenuItem fx:id="detailsMI" mnemonicParsing="false" onAction="#onDetailsWorker" text="%button.details" >
+							<accelerator>
+								<KeyCodeCombination alt="UP" code="R" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+							</accelerator>
+						</MenuItem>
 					</items>
 				</Menu>
 				<Menu mnemonicParsing="false" text="%menu.options">
