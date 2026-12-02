@@ -26,7 +26,6 @@ import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.service.DuplicateWorkerException;
 import cu.uho.workers.service.WorkerService;
-import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.collections.FXCollections;
@@ -44,6 +43,7 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.WindowEvent;
 
 public class MainController {
 
@@ -202,12 +202,8 @@ public class MainController {
 
 	@FXML
 	private void onClose() {
-		if (service.modifiedProperty().get()) {
-			if (!Dialogs.confirm(I18n.get("confirm.close"))) {
-				return;
-			}
-		}
-		Platform.exit();
+		var window = workerTV.getScene().getWindow();
+		window.fireEvent(new WindowEvent(window, WindowEvent.WINDOW_CLOSE_REQUEST));
 	}
 
 	// #endregion File Menu

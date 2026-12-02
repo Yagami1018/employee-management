@@ -14,9 +14,11 @@ public class App extends Application {
 
 	@Override
 	public void start(Stage stage) throws IOException {
-		var scene = new Scene(MainController.createView(new WorkerService()));
+		var service = new WorkerService();
+		var scene = new Scene(MainController.createView(service));
 		stage.setScene(scene);
 		ControllerHelper.setWindow(scene.getWindow());
+		ControllerHelper.installCloseGuard(stage, service);
 		stage.setTitle(I18n.get("app.title"));
 		stage.show();
 		ControllerHelper.lockMinSize(stage);

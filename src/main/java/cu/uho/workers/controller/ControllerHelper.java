@@ -61,6 +61,14 @@ public final class ControllerHelper {
 		}
 	}
 
+	public static void installCloseGuard(Stage stage, WorkerService service) {
+		stage.setOnCloseRequest(e -> {
+			if (service.modifiedProperty().get() && !Dialogs.confirm(I18n.get("confirm.close"))) {
+				e.consume();
+			}
+		});
+	}
+
 	public static Optional<Worker> openForm(Worker toEdit) {
 		try {
 			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/worker-form.fxml"),
