@@ -8,9 +8,6 @@ import java.util.function.Consumer;
 
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Worker;
-import cu.uho.workers.service.WorkerService;
-import javafx.application.ColorScheme;
-import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -19,21 +16,13 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Label;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.stage.Window;
 
 public final class ControllerHelper {
 
-	private static final ColorScheme COLOR_SCHEME_SYSTEM = Platform.getPreferences().getColorScheme();
-	private static Theme currentTheme = COLOR_SCHEME_SYSTEM == ColorScheme.LIGHT ? Theme.LIGHT : Theme.DARK;
-	private static Window window;
 	private static String statusKey;
 	private static Object[] statusArgs = new Object[0];
 
 	private ControllerHelper() {
-	}
-
-	public static Theme getCurrentTheme() {
-		return currentTheme;
 	}
 
 	public static void show(Node n, boolean on) {
@@ -41,33 +30,11 @@ public final class ControllerHelper {
 		n.setManaged(on);
 	}
 
-	static void makeReadOnly(Node... nodes) {
+	public static void makeReadOnly(Node... nodes) {
 		for (Node node : nodes) {
 			node.setMouseTransparent(true);
 			node.setFocusTraversable(false);
 		}
-	}
-
-	public static void lockMinSize(Stage stage) {
-		Runnable apply = () -> {
-			Scene scene = stage.getScene();
-			Parent root = scene.getRoot();
-			stage.setMinWidth(root.prefWidth(-1) + stage.getWidth() - scene.getWidth());
-			stage.setMinHeight(root.prefHeight(-1) + stage.getHeight() - scene.getHeight());
-		};
-		if (stage.isShowing()) {
-			Platform.runLater(apply);
-		} else {
-			stage.setOnShown(_ -> Platform.runLater(apply));
-		}
-	}
-
-	public static void installCloseGuard(Stage stage, WorkerService service) {
-		stage.setOnCloseRequest(e -> {
-			if (service.modifiedProperty().get() && !Dialogs.confirm(I18n.get("confirm.close"))) {
-				e.consume();
-			}
-		});
 	}
 
 	private static <C> Optional<C> showModal(String fxml, String title, Consumer<C> init) {
@@ -75,14 +42,14 @@ public final class ControllerHelper {
 			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/" + fxml),
 					I18n.getBundle());
 			Parent root = loader.load();
-			switchTheme(root);
+			ThemeManager.switchTheme(root);
 			C controller = loader.getController();
 			init.accept(controller);
 
 			var stage = new Stage();
-			lockMinSize(stage);
+			WindowManager.lockMinSize(stage);
 			stage.setTitle(title);
-			stage.initOwner(window);
+			stage.initOwner(WindowManager.getWindow());
 			stage.initModality(Modality.WINDOW_MODAL);
 			stage.setScene(new Scene(root));
 			stage.showAndWait();
@@ -107,41 +74,12 @@ public final class ControllerHelper {
 				(FileDialogController c) -> c.setup(forSaving)).map(FileDialogController::getResult).orElse(null);
 	}
 
-	public static void setWindow(Window window) {
-		ControllerHelper.window = window;
-	}
-
 	public static boolean switchLanguage(Locale locale) {
 		if (I18n.getLocale() != locale) {
 			I18n.setLocale(locale);
 			return true;
 		}
 		return false;
-	}
-
-	public static void switchTheme(Parent parent, Theme theme) {
-		if (currentTheme != theme) {
-			ControllerHelper.currentTheme = theme;
-			parent.getStyleClass().removeAll(Theme.LIGHT.getStyleClass(), Theme.DARK.getStyleClass());
-			parent.getStyleClass().add(theme.getStyleClass());
-		}
-	}
-
-	public static void switchTheme(Parent parent) {
-		parent.getStyleClass().removeAll(Theme.LIGHT.getStyleClass(), Theme.DARK.getStyleClass());
-		parent.getStyleClass().add(currentTheme.getStyleClass());
-	}
-
-	public static void reloadWindow(WorkerService service) {
-		try {
-			var scene = new Scene(MainController.createView(service));
-			switchTheme(scene.getRoot());
-			var stage = (Stage) window;
-			stage.setTitle(I18n.get("app.title"));
-			stage.setScene(scene);
-		} catch (IOException e) {
-			Dialogs.show(AlertType.ERROR, e.getMessage());
-		}
 	}
 
 	public static String line(String labelKey, Object value) {

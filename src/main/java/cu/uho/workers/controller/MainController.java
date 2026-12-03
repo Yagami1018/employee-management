@@ -3,12 +3,10 @@ package cu.uho.workers.controller;
 import static cu.uho.workers.controller.ControllerHelper.chooseFile;
 import static cu.uho.workers.controller.ControllerHelper.line;
 import static cu.uho.workers.controller.ControllerHelper.openForm;
-import static cu.uho.workers.controller.ControllerHelper.reloadWindow;
 import static cu.uho.workers.controller.ControllerHelper.setStatus;
 import static cu.uho.workers.controller.ControllerHelper.showDetails;
 import static cu.uho.workers.controller.ControllerHelper.showStatus;
 import static cu.uho.workers.controller.ControllerHelper.switchLanguage;
-import static cu.uho.workers.controller.ControllerHelper.switchTheme;
 import static cu.uho.workers.controller.QueryPanel.setupWorkerSelector;
 import static cu.uho.workers.controller.QueryPanel.showAgeAverage;
 import static cu.uho.workers.controller.QueryPanel.showAnirAverage;
@@ -18,6 +16,8 @@ import static cu.uho.workers.controller.QueryPanel.toggleReserveManagers;
 import static cu.uho.workers.controller.TableSetup.setupManagersTable;
 import static cu.uho.workers.controller.TableSetup.setupWorkersColumns;
 import static cu.uho.workers.controller.TableSetup.setupWorkersFilter;
+import static cu.uho.workers.controller.ThemeManager.switchTheme;
+import static cu.uho.workers.controller.WindowManager.reloadWindow;
 
 import java.io.IOException;
 
@@ -46,7 +46,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.WindowEvent;
 
 public class MainController {
-	
+
 	// #region Static Fields
 	/**
 	 * This method creates the scene graph from the view and and returns it to be

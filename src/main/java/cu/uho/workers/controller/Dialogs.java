@@ -26,7 +26,7 @@ public final class Dialogs {
 
     private static Alert createAlert(AlertType type, String msg) {
         a = new Alert(type, msg);
-        a.getDialogPane().setStyle(ControllerHelper.getCurrentTheme().getBase());
+        a.getDialogPane().setStyle(ThemeManager.getCurrentTheme().getBase());
         a.setTitle(null);
         a.setHeaderText(null);
         return a;
