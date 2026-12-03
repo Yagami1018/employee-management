@@ -1,11 +1,11 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.file;
 
-import static cu.uho.workers.controller.ControllerHelper.show;
-import static cu.uho.workers.controller.FileListing.EXTENSION;
-import static cu.uho.workers.controller.FileListing.deleteFile;
-import static cu.uho.workers.controller.FileListing.list;
-import static cu.uho.workers.controller.FileListing.roots;
-import static cu.uho.workers.controller.TableSetup.setupFileTable;
+import static cu.uho.workers.controller.common.ControllerHelper.show;
+import static cu.uho.workers.controller.file.FileListing.EXTENSION;
+import static cu.uho.workers.controller.file.FileListing.deleteFile;
+import static cu.uho.workers.controller.file.FileListing.list;
+import static cu.uho.workers.controller.file.FileListing.roots;
+import static cu.uho.workers.controller.file.FileTable.setupFileTable;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,7 +14,9 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.Instant;
 
-import cu.uho.workers.controller.FileListing.Entry;
+import cu.uho.workers.controller.common.ControllerHelper;
+import cu.uho.workers.controller.common.Dialogs;
+import cu.uho.workers.controller.file.FileListing.Entry;
 import cu.uho.workers.i18n.I18n;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -255,6 +257,13 @@ public class FileDialogController {
 
 	private void close() {
 		((Stage) table.getScene().getWindow()).close();
+	}
+
+	public static File chooseFile(boolean forSaving) {
+		return ControllerHelper
+				.showModal("file-dialog.fxml", I18n.get(forSaving ? "file.save.title" : "file.load.title"),
+						(FileDialogController c) -> c.setup(forSaving))
+				.map(FileDialogController::getResult).orElse(null);
 	}
 
 }

@@ -1,26 +1,28 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.main;
 
-import static cu.uho.workers.controller.ControllerHelper.chooseFile;
-import static cu.uho.workers.controller.ControllerHelper.line;
-import static cu.uho.workers.controller.ControllerHelper.openForm;
-import static cu.uho.workers.controller.ControllerHelper.setStatus;
-import static cu.uho.workers.controller.ControllerHelper.showDetails;
-import static cu.uho.workers.controller.ControllerHelper.showStatus;
-import static cu.uho.workers.controller.ControllerHelper.switchLanguage;
-import static cu.uho.workers.controller.QueryPanel.setupWorkerSelector;
-import static cu.uho.workers.controller.QueryPanel.showAgeAverage;
-import static cu.uho.workers.controller.QueryPanel.showAnirAverage;
-import static cu.uho.workers.controller.QueryPanel.showRank;
-import static cu.uho.workers.controller.QueryPanel.showShiftsCount;
-import static cu.uho.workers.controller.QueryPanel.toggleReserveManagers;
-import static cu.uho.workers.controller.TableSetup.setupManagersTable;
-import static cu.uho.workers.controller.TableSetup.setupWorkersColumns;
-import static cu.uho.workers.controller.TableSetup.setupWorkersFilter;
-import static cu.uho.workers.controller.ThemeManager.switchTheme;
-import static cu.uho.workers.controller.WindowManager.reloadWindow;
+import static cu.uho.workers.controller.common.ControllerHelper.line;
+import static cu.uho.workers.controller.common.ControllerHelper.setStatus;
+import static cu.uho.workers.controller.common.ControllerHelper.showStatus;
+import static cu.uho.workers.controller.common.ControllerHelper.switchLanguage;
+import static cu.uho.workers.controller.common.ThemeManager.switchTheme;
+import static cu.uho.workers.controller.common.WindowManager.reloadWindow;
+import static cu.uho.workers.controller.file.FileDialogController.chooseFile;
+import static cu.uho.workers.controller.form.DetailsController.showDetails;
+import static cu.uho.workers.controller.form.WorkerFormController.openForm;
+import static cu.uho.workers.controller.main.QueryPanel.setupWorkerSelector;
+import static cu.uho.workers.controller.main.QueryPanel.showAgeAverage;
+import static cu.uho.workers.controller.main.QueryPanel.showAnirAverage;
+import static cu.uho.workers.controller.main.QueryPanel.showRank;
+import static cu.uho.workers.controller.main.QueryPanel.showShiftsCount;
+import static cu.uho.workers.controller.main.QueryPanel.toggleReserveManagers;
+import static cu.uho.workers.controller.main.TableSetup.setupManagersTable;
+import static cu.uho.workers.controller.main.TableSetup.setupWorkersColumns;
+import static cu.uho.workers.controller.main.TableSetup.setupWorkersFilter;
 
 import java.io.IOException;
 
+import cu.uho.workers.controller.common.Dialogs;
+import cu.uho.workers.controller.common.Theme;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Worker;

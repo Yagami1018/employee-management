@@ -1,4 +1,4 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.common;
 
 public enum Theme {
 

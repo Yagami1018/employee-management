@@ -1,7 +1,8 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.common;
 
 import java.io.IOException;
 
+import cu.uho.workers.controller.main.MainController;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.service.WorkerService;
 import javafx.application.Platform;

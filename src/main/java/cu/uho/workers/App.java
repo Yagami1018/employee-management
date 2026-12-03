@@ -1,12 +1,12 @@
 package cu.uho.workers;
 
-import static cu.uho.workers.controller.WindowManager.installCloseGuard;
-import static cu.uho.workers.controller.WindowManager.lockMinSize;
-import static cu.uho.workers.controller.WindowManager.setWindow;
+import static cu.uho.workers.controller.common.WindowManager.installCloseGuard;
+import static cu.uho.workers.controller.common.WindowManager.lockMinSize;
+import static cu.uho.workers.controller.common.WindowManager.setWindow;
 
 import java.io.IOException;
 
-import cu.uho.workers.controller.MainController;
+import cu.uho.workers.controller.main.MainController;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.service.WorkerService;
 import javafx.application.Application;

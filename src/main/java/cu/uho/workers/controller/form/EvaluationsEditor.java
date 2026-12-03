@@ -1,12 +1,17 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.form;
 
+import java.time.format.TextStyle;
 import java.util.stream.IntStream;
 
 import cu.uho.workers.i18n.I18n;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Button;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
@@ -80,6 +85,41 @@ final class EvaluationsEditor {
                     .orElse(0);
             model.clearAndSelect(first);
         });
+    }
+
+    static void setupEvaluationsColumns(TableColumn<Evaluation, String> monthCol,
+            TableColumn<Evaluation, Double> evaluationCol) {
+        monthCol.setCellValueFactory(
+                r -> new ReadOnlyStringWrapper(r.getValue().month().getDisplayName(TextStyle.FULL, I18n.getLocale())));
+        evaluationCol.setCellValueFactory(r -> new ReadOnlyObjectWrapper<>(r.getValue().evaluation()));
+
+        monthCol.setCellFactory(_ -> new TableCell<>() {
+
+            @Override
+            protected void updateItem(String month, boolean empty) {
+                super.updateItem(month, empty);
+                if (month == null || empty) {
+                    setText("");
+                    return;
+                }
+                char firstLetter = month.charAt(0);
+                if (Character.isLowerCase(firstLetter)) {
+                    month = Character.toUpperCase(firstLetter) + month.substring(1);
+                }
+                setText(month);
+            };
+
+        });
+        evaluationCol.setCellFactory(_ -> new TableCell<>() {
+
+            @Override
+            protected void updateItem(Double v, boolean empty) {
+                super.updateItem(v, empty);
+                setText(v == null || empty ? null : I18n.decimal(v, 2));
+            };
+
+        });
+
     }
 
 }

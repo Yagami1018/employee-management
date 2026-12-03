@@ -1,4 +1,4 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.main;
 
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Category;

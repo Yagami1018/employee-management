@@ -1,4 +1,4 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.common;
 
 import javafx.application.ColorScheme;
 import javafx.application.Platform;

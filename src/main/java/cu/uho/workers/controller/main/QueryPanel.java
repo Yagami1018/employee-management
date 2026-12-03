@@ -1,6 +1,6 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.main;
 
-import static cu.uho.workers.controller.ControllerHelper.show;
+import static cu.uho.workers.controller.common.ControllerHelper.show;
 
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Manager;

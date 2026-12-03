@@ -1,8 +1,8 @@
-package cu.uho.workers.controller;
+package cu.uho.workers.controller.form;
 
-import static cu.uho.workers.controller.ControllerHelper.show;
-import static cu.uho.workers.controller.EvaluationsEditor.setupEvaluations;
-import static cu.uho.workers.controller.TableSetup.setupEvaluationsColumns;
+import static cu.uho.workers.controller.common.ControllerHelper.show;
+import static cu.uho.workers.controller.form.EvaluationsEditor.setupEvaluations;
+import static cu.uho.workers.controller.form.EvaluationsEditor.setupEvaluationsColumns;
 
 import java.time.Month;
 import java.time.Year;
@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import cu.uho.workers.controller.common.ControllerHelper;
+import cu.uho.workers.controller.common.Dialogs;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Category;
 import cu.uho.workers.model.InvalidWorkerDataException;
@@ -198,6 +200,13 @@ public class WorkerFormController {
 				Dialogs.show(AlertType.ERROR, I18n.label(e.getError()));
 			}
 		}
+	}
+
+	public static Optional<Worker> openForm(Worker toEdit) {
+		return ControllerHelper
+				.showModal("worker-form.fxml", I18n.get(toEdit == null ? "form.title.add" : "form.title.edit"),
+						(WorkerFormController c) -> c.setWorker(toEdit))
+				.flatMap(WorkerFormController::getResult);
 	}
 
 	@FXML
