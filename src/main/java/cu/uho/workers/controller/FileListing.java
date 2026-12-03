@@ -70,6 +70,19 @@ final class FileListing {
 		return rows;
 	}
 
+	/**
+	 * Deletes a file with the application extension. Folders and any other kind of
+	 * file are refused (returns false) so a bug or a wrong selection can never wipe
+	 * something else. The deletion is permanent.
+	 */
+	static boolean deleteFile(Path file) throws IOException {
+		if (Files.isDirectory(file) || !file.getFileName().toString().endsWith(EXTENSION)) {
+			return false;
+		}
+		Files.delete(file);
+		return true;
+	}
+
 	static String humanSize(long bytes) {
 		if (bytes < 1024) {
 			return bytes + " B";

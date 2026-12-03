@@ -2,6 +2,7 @@ package cu.uho.workers.controller;
 
 import static cu.uho.workers.controller.ControllerHelper.show;
 import static cu.uho.workers.controller.FileListing.EXTENSION;
+import static cu.uho.workers.controller.FileListing.deleteFile;
 import static cu.uho.workers.controller.FileListing.list;
 import static cu.uho.workers.controller.FileListing.roots;
 import static cu.uho.workers.controller.TableSetup.setupFileTable;
@@ -15,9 +16,11 @@ import java.time.Instant;
 
 import cu.uho.workers.controller.FileListing.Entry;
 import cu.uho.workers.i18n.I18n;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -26,7 +29,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.stage.Stage;
 
@@ -79,12 +82,6 @@ public class FileDialogController {
 			});
 			return row;
 		});
-		table.setOnKeyPressed(ev -> {
-			if (ev.getCode() == KeyCode.ENTER) {
-				activate(table.getSelectionModel().getSelectedItem());
-				ev.consume();
-			}
-		});
 	}
 
 	/**
@@ -94,6 +91,11 @@ public class FileDialogController {
 		this.forSaving = forSaving;
 		acceptBtn.setText(I18n.get(forSaving ? "file.accept.save" : "file.accept.open"));
 		open(Files.isDirectory(lastDirectory) ? lastDirectory : Path.of(System.getProperty("user.home")));
+		// Backspace and Delete only work with the table focused, so start there when
+		// opening; when saving the user wants to type a name. Later, because the
+		// window is not shown yet.
+		Node focus = forSaving ? nameTF : table;
+		Platform.runLater(focus::requestFocus);
 	}
 
 	/** The chosen file, or null if the user cancelled. */
@@ -127,6 +129,23 @@ public class FileDialogController {
 		if (current != null) {
 			pathTF.setText(current.toString());
 		}
+	}
+
+	/**
+	 * Keys of the table. They are handled here and not in the text fields, where
+	 * Backspace and Delete must keep editing the text.
+	 */
+	@FXML
+	private void onTableKeyPressed(KeyEvent ev) {
+		switch (ev.getCode()) {
+			case ENTER -> activate(table.getSelectionModel().getSelectedItem());
+			case BACK_SPACE -> onUp();
+			case DELETE -> delete(table.getSelectionModel().getSelectedItem());
+			default -> {
+				return;
+			}
+		}
+		ev.consume();
 	}
 
 	@FXML
@@ -192,6 +211,27 @@ public class FileDialogController {
 		} else {
 			nameTF.setText(e.name());
 			onAccept();
+		}
+	}
+
+	/** Deletes a file after asking. Folders are never deleted. */
+	private void delete(Entry e) {
+		if (e == null || e.directory() || !Dialogs.confirm(I18n.format("file.delete.confirm", e.name()))) {
+			return;
+		}
+		int index = table.getSelectionModel().getSelectedIndex();
+		try {
+			if (deleteFile(e.path())) {
+				if (nameTF.getText().strip().equals(e.name())) {
+					nameTF.clear();
+				}
+				open(current);
+				if (!entries.isEmpty()) {
+					table.getSelectionModel().select(Math.min(index, entries.size() - 1));
+				}
+			}
+		} catch (IOException _) {
+			Dialogs.show(AlertType.ERROR, I18n.format("file.delete.error", e.name()));
 		}
 	}
 

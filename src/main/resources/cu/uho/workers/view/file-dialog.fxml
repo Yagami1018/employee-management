@@ -45,7 +45,7 @@
 		</VBox>
 	</left>
 	<center>
-		<TableView fx:id="table" BorderPane.alignment="CENTER">
+		<TableView fx:id="table" onKeyPressed="#onTableKeyPressed" BorderPane.alignment="CENTER">
 			<columns>
 				<TableColumn fx:id="nameCol" prefWidth="300.0" text="%file.col.name" />
 				<TableColumn fx:id="modifiedCol" prefWidth="150.0" text="%file.col.modified" />
