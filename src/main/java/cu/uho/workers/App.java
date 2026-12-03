@@ -7,6 +7,7 @@ import static cu.uho.workers.controller.common.WindowManager.setWindow;
 import java.io.IOException;
 
 import cu.uho.workers.controller.main.MainController;
+import cu.uho.workers.document.WorkerDocument;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.service.WorkerService;
 import javafx.application.Application;
@@ -17,11 +18,11 @@ public class App extends Application {
 
 	@Override
 	public void start(Stage stage) throws IOException {
-		var service = new WorkerService();
-		var scene = new Scene(MainController.createView(service));
+		var document = new WorkerDocument(new WorkerService());
+		var scene = new Scene(MainController.createView(document));
 		stage.setScene(scene);
 		setWindow(stage);
-		installCloseGuard(stage, service);
+		installCloseGuard(stage, document);
 		stage.setTitle(I18n.get("app.title"));
 		stage.show();
 		lockMinSize(stage);

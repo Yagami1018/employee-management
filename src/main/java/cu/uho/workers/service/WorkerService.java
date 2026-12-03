@@ -1,16 +1,13 @@
 package cu.uho.workers.service;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
 import java.util.List;
 
 import cu.uho.workers.i18n.I18n;
@@ -19,53 +16,29 @@ import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.ReadOnlyBooleanProperty;
-import javafx.beans.property.ReadOnlyBooleanWrapper;
-import javafx.beans.property.SimpleObjectProperty;
 
+/**
+ * Domain logic of the workers: the list, its rules, the queries and reading /
+ * writing it to a file. It knows nothing about JavaFX, nor about which file is
+ * open or whether there are unsaved changes: that session state belongs to
+ * WorkerDocument.
+ */
 public class WorkerService {
 
-	private Path opened;
+	private static final String EXTENSION = ".dat";
+
 	private final ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(
-			"cu.uho.workers.model.*;java.util.ArrayList;java.lang.Object;"
-					+ "java.util.HashMap;java.util.EnumMap;java.util.Map$Entry;"
-					+ "java.lang.Number;java.lang.Integer;java.lang.Double;java.lang.Enum;java.time.Month;!*");
+			"cu.uho.workers.model.*;java.util.ArrayList;java.util.HashMap;java.util.EnumMap;java.util.Map$Entry;"
+					+ "java.lang.Object;java.lang.Number;java.lang.Integer;java.lang.Double;java.lang.Enum;"
+					+ "java.time.Month;!*");
 	private final List<Worker> workers = new ArrayList<>();
-	private final List<Manager> managers = new ArrayList<>();
-	private final ObjectProperty<File> currentFile = new SimpleObjectProperty<>(null);
-	private final ReadOnlyBooleanWrapper modified = new ReadOnlyBooleanWrapper(false);
-	private final ReadOnlyBooleanWrapper canUndo = new ReadOnlyBooleanWrapper(false);
-	private final ReadOnlyBooleanWrapper canRedo = new ReadOnlyBooleanWrapper(false);
-	private final Deque<List<Worker>> undoStack = new ArrayDeque<>();
-	private final Deque<List<Worker>> redoStack = new ArrayDeque<>();
-
-	public Path getOpened() {
-		return opened;
-	}
-
-	public ReadOnlyBooleanProperty modifiedProperty() {
-		return modified;
-	}
-
-	public ReadOnlyBooleanProperty canUndoProperty() {
-		return canUndo;
-	}
-
-	public ReadOnlyBooleanProperty canRedoProperty() {
-		return canRedo;
-	}
-
-	public ObjectProperty<File> currentFileProperty() {
-		return currentFile;
-	}
 
 	// #region CRUD
 	/**
 	 * Management of workers using Crud operations (GET, POST, PUT, DELETE):
-	 * {@link #getAll()} handles GET, {@link #add(Worker)} handles
-	 * POST, {@link #replace(Worker, Worker)} handles PUT and
-	 * {@link #remove(Worker)} handles DELETE.
+	 * {@link #getAll()} handles GET, {@link #add(Worker)} handles POST,
+	 * {@link #replace(Worker, Worker)} handles PUT and {@link #remove(Worker)}
+	 * handles DELETE.
 	 * 
 	 * @return a unmodifiable view of the Workers list
 	 */
@@ -73,10 +46,9 @@ public class WorkerService {
 		return Collections.unmodifiableList(workers);
 	}
 
+	/** A new list each time, so nobody sees it change under their feet. */
 	public List<Manager> getManagers() {
-		managers.clear();
-		workers.stream().filter(Manager.class::isInstance).map(Manager.class::cast).forEach(managers::add);
-		return Collections.unmodifiableList(managers);
+		return workers.stream().filter(Manager.class::isInstance).map(Manager.class::cast).toList();
 	}
 
 	public void add(Worker worker) throws DuplicateWorkerException {
@@ -84,46 +56,48 @@ public class WorkerService {
 		if (hasDuplicatedId) {
 			throw new DuplicateWorkerException(ValidationError.DUPLICATED_WORKER_ID, worker.getId());
 		}
-		record();
 		workers.add(worker);
 	}
 
-	public void remove(Worker w) {
-		if (!workers.contains(w)) {
-			return;
-		}
-		record();
-		workers.remove(w);
+	/** @return true if the worker was there and has been removed */
+	public boolean remove(Worker w) {
+		return workers.remove(w);
 	}
 
-	public void replace(Worker oldWorker, Worker newWorker) {
+	/** @return true if the old worker was there and has been replaced */
+	public boolean replace(Worker oldWorker, Worker newWorker) {
 		int i = workers.indexOf(oldWorker);
-		if (i >= 0) {
-			record();
-			workers.set(i, newWorker);
+		if (i < 0) {
+			return false;
 		}
+		workers.set(i, newWorker);
+		return true;
+	}
+
+	/** Replaces the whole list, used to restore an earlier state. */
+	public void setAll(List<Worker> newWorkers) {
+		workers.clear();
+		workers.addAll(newWorkers);
 	}
 	// #endregion CRUD
 
 	// #region Serialization
-	public void save(Path path) throws IOException {
-		if (!path.toString().endsWith(".dat")) {
-			path = Path.of(path.toString() + ".dat");
+	/**
+	 * Writes the workers to a file, adding the extension if it is missing.
+	 * 
+	 * @return the path really written
+	 */
+	public Path save(Path path) throws IOException {
+		if (!path.toString().endsWith(EXTENSION)) {
+			path = Path.of(path + EXTENSION);
 		}
 		try (var out = new ObjectOutputStream(Files.newOutputStream(path))) {
 			out.writeObject(new ArrayList<>(workers));
-			opened = path;
-			clearHistory();
 		}
+		return path;
 	}
 
-	public void save() throws IOException {
-		try (var out = new ObjectOutputStream(Files.newOutputStream(opened))) {
-			out.writeObject(new ArrayList<>(workers));
-			clearHistory();
-		}
-	}
-
+	/** Replaces the workers with the content of the file. */
 	public void load(Path path) throws IOException, ClassNotFoundException {
 		List<Worker> loaded = new ArrayList<>();
 		var inputError = I18n.get("error.file.invalidContent");
@@ -138,11 +112,8 @@ public class WorkerService {
 				}
 				loaded.add(w);
 			}
-			workers.clear();
-			workers.addAll(loaded);
-			opened = path;
-			clearHistory();
 		}
+		setAll(loaded);
 	}
 	// #endregion Serialization
 
@@ -170,44 +141,6 @@ public class WorkerService {
 		return workers.stream().filter(Technician.class::isInstance).map(Technician.class::cast)
 				.filter(Technician::isAnirMember).mapToDouble(Worker::getAverage).average().orElse(0.0);
 	}
+
 	// #endregion predefined queries
-
-	// #region history
-	private void record() {
-		undoStack.push(List.copyOf(workers));
-		redoStack.clear();
-		updateFlags();
-	}
-
-	private void clearHistory() {
-		undoStack.clear();
-		redoStack.clear();
-		updateFlags();
-	}
-
-	private void updateFlags() {
-		canUndo.set(!undoStack.isEmpty());
-		canRedo.set(!redoStack.isEmpty());
-		modified.set(!undoStack.isEmpty());
-	}
-
-	public void undo() {
-		travel(undoStack, redoStack);
-	}
-
-	public void redo() {
-		travel(redoStack, undoStack);
-	}
-
-	private <D extends Deque<List<Worker>>> void travel(D from, D to) {
-		if (from.isEmpty()) {
-			return;
-		}
-		to.push(List.copyOf(workers));
-		workers.clear();
-		workers.addAll(from.pop());
-		updateFlags();
-	}
-
-	// #endregion history
 }

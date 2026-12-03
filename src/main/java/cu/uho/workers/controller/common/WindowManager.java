@@ -3,8 +3,8 @@ package cu.uho.workers.controller.common;
 import java.io.IOException;
 
 import cu.uho.workers.controller.main.MainController;
+import cu.uho.workers.document.WorkerDocument;
 import cu.uho.workers.i18n.I18n;
-import cu.uho.workers.service.WorkerService;
 import javafx.application.Platform;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -38,9 +38,9 @@ public final class WindowManager {
         }
     }
 
-    public static void reloadWindow(WorkerService service) {
+    public static void reloadWindow(WorkerDocument document) {
         try {
-            var scene = new Scene(MainController.createView(service));
+            var scene = new Scene(MainController.createView(document));
             ThemeManager.switchTheme(scene.getRoot());
             var stage = (Stage) window;
             stage.setTitle(I18n.get("app.title"));
@@ -50,7 +50,7 @@ public final class WindowManager {
         }
     }
 
-    public static void installCloseGuard(Stage stage, WorkerService service) {
+    public static void installCloseGuard(Stage stage, WorkerDocument service) {
         stage.setOnCloseRequest(e -> {
             if (service.modifiedProperty().get() && !Dialogs.confirm(I18n.get("confirm.close"))) {
                 e.consume();

@@ -23,11 +23,11 @@ import java.io.IOException;
 
 import cu.uho.workers.controller.common.Dialogs;
 import cu.uho.workers.controller.common.Theme;
+import cu.uho.workers.document.WorkerDocument;
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.service.DuplicateWorkerException;
-import cu.uho.workers.service.WorkerService;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.collections.FXCollections;
@@ -62,10 +62,10 @@ public class MainController {
 	 *         similar to a DOM (Document Object Model) of a HTML.
 	 * @throws IOException
 	 */
-	public static Parent createView(WorkerService service) throws IOException {
+	public static Parent createView(WorkerDocument document) throws IOException {
 		FXMLLoader loader = new FXMLLoader(MainController.class.getResource("/cu/uho/workers/view/main-view.fxml"),
 				I18n.getBundle());
-		loader.setControllerFactory(_ -> new MainController(service));
+		loader.setControllerFactory(_ -> new MainController(document));
 		Parent root = loader.load();
 		switchTheme(root);
 		return root;
@@ -87,13 +87,13 @@ public class MainController {
 	@FXML private TableColumn<Manager, String> managersCol, managedAreasCol;
 	@FXML private ComboBox<Worker> workersCB;
 	@FXML private Spinner<Integer> ageGroupSpinner;
-	private final WorkerService service;
+	private final WorkerDocument document;
 	private ObservableList<Worker> workers = FXCollections.observableArrayList();
 	private ObservableList<Manager> managers = FXCollections.observableArrayList();
 	// #endregion Instance Fields
 
-	private MainController(WorkerService service) {
-		this.service = service;
+	private MainController(WorkerDocument document) {
+		this.document = document;
 	}
 
 	@FXML
@@ -104,12 +104,12 @@ public class MainController {
 		setupManagersTable(managerTV, managersCol, managedAreasCol, managers, managersCadreReserveResultLbl);
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
 		refresh();
-		undoBtn.disableProperty().bind(service.canUndoProperty().not());
-		redoBtn.disableProperty().bind(service.canRedoProperty().not());
-		undoMI.disableProperty().bind(service.canUndoProperty().not());
-		redoMI.disableProperty().bind(service.canRedoProperty().not());
-		saveMI.disableProperty().bind(service.currentFileProperty().isNull().or(Bindings.isEmpty(workers))
-				.or(service.modifiedProperty().not()));
+		undoBtn.disableProperty().bind(document.canUndoProperty().not());
+		redoBtn.disableProperty().bind(document.canRedoProperty().not());
+		undoMI.disableProperty().bind(document.canUndoProperty().not());
+		redoMI.disableProperty().bind(document.canRedoProperty().not());
+		saveMI.disableProperty().bind(document.currentFileProperty().isNull().or(Bindings.isEmpty(workers))
+				.or(document.modifiedProperty().not()));
 		saveAsMI.disableProperty().bind(Bindings.isEmpty(workers));
 		editBtn.disableProperty().bind(noSelection);
 		editMI.disableProperty().bind(noSelection);
@@ -121,8 +121,8 @@ public class MainController {
 	}
 
 	private void refresh() {
-		workers.setAll(service.getAll());
-		managers.setAll(service.getManagers());
+		workers.setAll(document.getAll());
+		managers.setAll(document.getManagers());
 		workerTV.refresh();
 	}
 
@@ -131,7 +131,7 @@ public class MainController {
 	private void onNewWorker() {
 		openForm(null).ifPresent(w -> {
 			try {
-				service.add(w);
+				document.add(w);
 				refresh();
 				setStatus(statusLbl, "label.status.added", w.getName());
 			} catch (DuplicateWorkerException e) {
@@ -144,7 +144,7 @@ public class MainController {
 	private void onEditWorker() {
 		Worker oldWorker = workerTV.getSelectionModel().getSelectedItem();
 		openForm(oldWorker).ifPresent(newWorker -> {
-			service.replace(oldWorker, newWorker);
+			document.replace(oldWorker, newWorker);
 			refresh();
 			setStatus(statusLbl, "label.status.updated", oldWorker.getName());
 		});
@@ -156,7 +156,7 @@ public class MainController {
 			return;
 		}
 		var selected = workerTV.getSelectionModel().getSelectedItem();
-		service.remove(selected);
+		document.remove(selected);
 		refresh();
 		setStatus(statusLbl, "label.status.deleted", selected.getName());
 	}
@@ -171,8 +171,8 @@ public class MainController {
 	@FXML
 	private void onSave() {
 		try {
-			service.save();
-			setStatus(statusLbl, "label.status.saved", service.getOpened().toString());
+			document.save();
+			setStatus(statusLbl, "label.status.saved", document.currentFileProperty().toString());
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
 		}
@@ -185,8 +185,7 @@ public class MainController {
 			return;
 		}
 		try {
-			service.save(f.toPath());
-			service.currentFileProperty().set(f);
+			document.saveAs(f.toPath());
 			setStatus(statusLbl, "label.status.saved", f.getPath());
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
@@ -200,9 +199,8 @@ public class MainController {
 			return;
 		}
 		try {
-			service.load(f.toPath());
+			document.load(f.toPath());
 			refresh();
-			service.currentFileProperty().set(f);
 			setStatus(statusLbl, "label.status.loaded", f.getPath());
 		} catch (IOException | ClassNotFoundException e) {
 			Dialogs.show(AlertType.ERROR, e.getMessage());
@@ -221,14 +219,14 @@ public class MainController {
 	@FXML
 	private void onSpanish() {
 		if (switchLanguage(I18n.SPANISH)) {
-			reloadWindow(service);
+			reloadWindow(document);
 		}
 	}
 
 	@FXML
 	private void onEnglish() {
 		if (switchLanguage(I18n.ENGLISH)) {
-			reloadWindow(service);
+			reloadWindow(document);
 		}
 	}
 
@@ -263,22 +261,22 @@ public class MainController {
 	// #region Queries
 	@FXML
 	private void onCalculateAge() {
-		showAgeAverage(service, ageGroupSpinner.getValue(), workersAgeResultLbl);
+		showAgeAverage(document, ageGroupSpinner.getValue(), workersAgeResultLbl);
 	}
 
 	@FXML
 	private void onCountShifts() {
-		showShiftsCount(service, shiftsResultLbl);
+		showShiftsCount(document, shiftsResultLbl);
 	}
 
 	@FXML
 	private void onShowRank() {
-		showRank(service, workersCB.getSelectionModel().getSelectedItem(), workersRankResultLbl);
+		showRank(document, workersCB.getSelectionModel().getSelectedItem(), workersRankResultLbl);
 	}
 
 	@FXML
 	private void onCalculateAverageANIR() {
-		showAnirAverage(service, anirAverageResultLbl);
+		showAnirAverage(document, anirAverageResultLbl);
 	}
 
 	@FXML
@@ -289,14 +287,14 @@ public class MainController {
 
 	@FXML
 	private void onRedo() {
-		service.redo();
+		document.redo();
 		refresh();
 		setStatus(statusLbl, "label.status.redone");
 	}
 
 	@FXML
 	private void onUndo() {
-		service.undo();
+		document.undo();
 		refresh();
 		setStatus(statusLbl, "label.status.undone");
 	}
