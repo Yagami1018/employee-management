@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import cu.uho.workers.i18n.I18n;
 import cu.uho.workers.model.Worker;
@@ -69,72 +70,41 @@ public final class ControllerHelper {
 		});
 	}
 
-	public static Optional<Worker> openForm(Worker toEdit) {
+	private static <C> Optional<C> showModal(String fxml, String title, Consumer<C> init) {
 		try {
-			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/worker-form.fxml"),
+			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/" + fxml),
 					I18n.getBundle());
 			Parent root = loader.load();
 			switchTheme(root);
-			WorkerFormController form = loader.getController();
-			form.setWorker(toEdit);
+			C controller = loader.getController();
+			init.accept(controller);
 
 			var stage = new Stage();
-			stage.setTitle(I18n.get(toEdit == null ? "form.title.add" : "form.title.edit"));
+			lockMinSize(stage);
+			stage.setTitle(title);
 			stage.initOwner(window);
 			stage.initModality(Modality.WINDOW_MODAL);
 			stage.setScene(new Scene(root));
-			lockMinSize(stage);
 			stage.showAndWait();
-			return form.getResult();
+			return Optional.of(controller);
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, e.getMessage());
 			return Optional.empty();
 		}
 	}
 
-	public static void showDetails(Worker toShow) {
-		try {
-			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/details.fxml"),
-					I18n.getBundle());
-			Parent root = loader.load();
-			switchTheme(root);
-			DetailsController details = loader.getController();
-			details.setWorker(toShow);
+	public static Optional<Worker> openForm(Worker toEdit) {
+		return showModal("worker-form.fxml", I18n.get(toEdit == null ? "form.title.add" : "form.title.edit"),
+				(WorkerFormController c) -> c.setWorker(toEdit)).flatMap(WorkerFormController::getResult);
+	}
 
-			var stage = new Stage();
-			stage.setTitle(I18n.get("details.title"));
-			stage.initOwner(window);
-			stage.initModality(Modality.WINDOW_MODAL);
-			stage.setScene(new Scene(root));
-			lockMinSize(stage);
-			stage.showAndWait();
-		} catch (IOException e) {
-			Dialogs.show(AlertType.ERROR, e.getMessage());
-		}
+	public static void showDetails(Worker toShow) {
+		showModal("details.fxml", I18n.get("details.title"), (DetailsController c) -> c.setWorker(toShow));
 	}
 
 	public static File chooseFile(boolean forSaving) {
-		try {
-			var loader = new FXMLLoader(ControllerHelper.class.getResource("/cu/uho/workers/view/file-dialog.fxml"),
-					I18n.getBundle());
-			Parent root = loader.load();
-			switchTheme(root);
-			FileDialogController dialog = loader.getController();
-			dialog.setup(forSaving);
-
-			var stage = new Stage();
-			stage.setTitle(I18n.get(forSaving ? "file.save.title" : "file.load.title"));
-			stage.initOwner(window);
-			stage.initModality(Modality.WINDOW_MODAL);
-			stage.setScene(new Scene(root));
-			stage.setMinWidth(480);
-			stage.setMinHeight(320);
-			stage.showAndWait();
-			return dialog.getResult();
-		} catch (IOException e) {
-			Dialogs.show(AlertType.ERROR, e.getMessage());
-			return null;
-		}
+		return showModal("file-dialog.fxml", I18n.get(forSaving ? "file.save.title" : "file.load.title"),
+				(FileDialogController c) -> c.setup(forSaving)).map(FileDialogController::getResult).orElse(null);
 	}
 
 	public static void setWindow(Window window) {
