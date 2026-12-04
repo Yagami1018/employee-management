@@ -55,7 +55,7 @@ public class DetailsController {
     private void initialize() {
         makeReadOnly(categoryTF, idTF, nameTF, addressTA, salaryGroupTF, managedAreaTF, femaleRB, maleRB, anirMemberChk,
                 postgraduateStudiesChk, rotatingShiftsChk, inCadreReserveChk);
-        EvaluationsEditor.setupEvaluationsColumns(monthsCol, evaluationsCol);
+        EvaluationColumns.setup(monthsCol, evaluationsCol);
         evaluationsTV.setItems(rows);
         int current = Year.now().getValue();
         yearSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(MIN_YEAR, current, current));
@@ -116,7 +116,8 @@ public class DetailsController {
     }
 
     public static void showDetails(Worker toShow) {
-        ControllerHelper.showModal("details.fxml", I18n.get("details.title"), (DetailsController c) -> c.setWorker(toShow));
+        ControllerHelper.showModal("details.fxml", I18n.get("details.title"),
+                (DetailsController c) -> c.setWorker(toShow));
     }
 
 }

@@ -9,29 +9,26 @@ import static cu.uho.workers.controller.common.WindowManager.reloadWindow;
 import static cu.uho.workers.controller.file.FileDialogController.chooseFile;
 import static cu.uho.workers.controller.form.DetailsController.showDetails;
 import static cu.uho.workers.controller.form.WorkerFormController.openForm;
-import static cu.uho.workers.controller.main.QueryPanel.setupWorkerSelector;
-import static cu.uho.workers.controller.main.QueryPanel.showAgeAverage;
-import static cu.uho.workers.controller.main.QueryPanel.showAnirAverage;
-import static cu.uho.workers.controller.main.QueryPanel.showRank;
-import static cu.uho.workers.controller.main.QueryPanel.showShiftsCount;
-import static cu.uho.workers.controller.main.QueryPanel.toggleReserveManagers;
-import static cu.uho.workers.controller.main.TableSetup.setupManagersTable;
-import static cu.uho.workers.controller.main.TableSetup.setupWorkersColumns;
-import static cu.uho.workers.controller.main.TableSetup.setupWorkersFilter;
 
 import java.io.IOException;
+import java.util.function.Predicate;
 
 import cu.uho.workers.controller.common.Dialogs;
 import cu.uho.workers.controller.common.Theme;
 import cu.uho.workers.document.WorkerDocument;
 import cu.uho.workers.i18n.I18n;
+import cu.uho.workers.model.Category;
 import cu.uho.workers.model.Manager;
 import cu.uho.workers.model.Worker;
 import cu.uho.workers.service.DuplicateWorkerException;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ReadOnlyDoubleWrapper;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -41,7 +38,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.Spinner;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -65,7 +62,16 @@ public class MainController {
 	public static Parent createView(WorkerDocument document) throws IOException {
 		FXMLLoader loader = new FXMLLoader(MainController.class.getResource("/cu/uho/workers/view/main-view.fxml"),
 				I18n.getBundle());
-		loader.setControllerFactory(_ -> new MainController(document));
+		loader.setControllerFactory(type -> {
+			if (type == MainController.class) {
+				return new MainController(document);
+			}
+			try {
+				return type.getDeclaredConstructor().newInstance();
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalArgumentException(e);
+			}
+		});
 		Parent root = loader.load();
 		switchTheme(root);
 		return root;
@@ -80,13 +86,9 @@ public class MainController {
 	@FXML private ComboBox<CategoryFilter> categoryFilterCB;
 	@FXML private TableColumn<Worker, String> idCol, nameCol, ageCol, sexCol, addressCol, categoryCol;
 	@FXML private TableColumn<Worker, Number> averageCol;
-	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn, managerTViewToggleBtn, redoBtn, undoBtn;
-	@FXML private Label statusLbl, shiftsResultLbl, workersAgeResultLbl;
-	@FXML private Label workersRankResultLbl, anirAverageResultLbl, managersCadreReserveResultLbl;
-	@FXML private TableView<Manager> managerTV;
-	@FXML private TableColumn<Manager, String> managersCol, managedAreasCol;
-	@FXML private ComboBox<Worker> workersCB;
-	@FXML private Spinner<Integer> ageGroupSpinner;
+	@FXML private Button newBtn, editBtn, deleteBtn, detailsBtn, redoBtn, undoBtn;
+	@FXML private Label statusLbl;
+	@FXML private QueriesController queriesController;
 	private final WorkerDocument document;
 	private ObservableList<Worker> workers = FXCollections.observableArrayList();
 	private ObservableList<Manager> managers = FXCollections.observableArrayList();
@@ -98,10 +100,9 @@ public class MainController {
 
 	@FXML
 	private void initialize() {
-		setupWorkerSelector(workersCB, workers);
-		setupWorkersColumns(idCol, nameCol, ageCol, sexCol, addressCol, categoryCol, averageCol);
-		setupWorkersFilter(workerTV, workers, categoryFilterCB, searchTF);
-		setupManagersTable(managerTV, managersCol, managedAreasCol, managers, managersCadreReserveResultLbl);
+		queriesController.setup(document, workers, managers);
+		setupWorkersColumns();
+		setupWorkersFilter();
 		BooleanBinding noSelection = workerTV.getSelectionModel().selectedItemProperty().isNull();
 		refresh();
 		undoBtn.disableProperty().bind(document.canUndoProperty().not());
@@ -258,32 +259,68 @@ public class MainController {
 
 	// #endregion Help Menu
 
-	// #region Queries
-	@FXML
-	private void onCalculateAge() {
-		showAgeAverage(document, ageGroupSpinner.getValue(), workersAgeResultLbl);
+	/**
+	 * Maps each column to one field of the worker base class, wrapping them in
+	 * ReadOnly(String|Double)Wrappers, and uses a cell factory to format the
+	 * average into
+	 * 2 floating point decimals.
+	 */
+	private void setupWorkersColumns() {
+		idCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getId()));
+		nameCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getName()));
+		ageCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(String.valueOf(w.getValue().getAge())));
+		sexCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(I18n.label(w.getValue().getSex())));
+		addressCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(w.getValue().getAddress()));
+		categoryCol.setCellValueFactory(w -> new ReadOnlyStringWrapper(I18n.label(w.getValue().getCategory())));
+		averageCol.setCellValueFactory(w -> new ReadOnlyDoubleWrapper(w.getValue().getAverage()));
+
+		averageCol.setCellFactory(_ -> new TableCell<>() {
+
+			@Override
+			protected void updateItem(Number v, boolean isEmpty) {
+				super.updateItem(v, isEmpty);
+				setText(isEmpty || v == null ? null : I18n.decimal(v.doubleValue(), 2));
+			};
+
+		});
 	}
 
-	@FXML
-	private void onCountShifts() {
-		showShiftsCount(document, shiftsResultLbl);
-	}
+	/**
+	 * Fills the category Combo Box (first entry is "all" using a null category),
+	 * wraps the workers list into a FilteredList and them into a SortedList that
+	 * follows the table's column comparator. The filter reacts to the category
+	 * selection and to the text of the search field.
+	 */
+	private void setupWorkersFilter() {
 
-	@FXML
-	private void onShowRank() {
-		showRank(document, workersCB.getSelectionModel().getSelectedItem(), workersRankResultLbl);
-	}
+		categoryFilterCB.getItems().add(new CategoryFilter(null));
 
-	@FXML
-	private void onCalculateAverageANIR() {
-		showAnirAverage(document, anirAverageResultLbl);
-	}
+		for (Category category : Category.values()) {
+			categoryFilterCB.getItems().add(new CategoryFilter(category));
+		}
+		categoryFilterCB.getSelectionModel().selectFirst();
 
-	@FXML
-	private void onConsultReserveManagers() {
-		toggleReserveManagers(managerTViewToggleBtn, managerTV, managers, managersCadreReserveResultLbl);
+		var filtered = new FilteredList<>(workers, w -> true);
+		var sorted = new SortedList<>(filtered);
+		sorted.comparatorProperty().bind(workerTV.comparatorProperty());
+		workerTV.setItems(sorted);
+
+		Runnable applyFilter = () -> {
+			CategoryFilter selected = categoryFilterCB.getSelectionModel().getSelectedItem();
+			Category category = selected == null ? null : selected.category();
+			String text = searchTF.getText() == null ? "" : searchTF.getText().strip().toLowerCase();
+
+			Predicate<Worker> matchesCategory = worker -> worker.getCategory() == category;
+			Predicate<Worker> matchesName = worker -> worker.getName().toLowerCase().contains(text);
+			Predicate<Worker> matchesId = worker -> worker.getId().contains(text);
+
+			filtered.setPredicate(worker -> (category == null || matchesCategory.test(worker))
+					&& (text.isEmpty() || matchesName.or(matchesId).test(worker)));
+		};
+
+		categoryFilterCB.valueProperty().addListener((_, _, _) -> applyFilter.run());
+		searchTF.textProperty().addListener((_, _, _) -> applyFilter.run());
 	}
-	// #endregion Queries
 
 	@FXML
 	private void onRedo() {

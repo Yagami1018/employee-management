@@ -6,15 +6,11 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
-
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.control.Tooltip;
-import javafx.scene.input.MouseButton;
 
 /**
- * Favorite folders of the file dialog. They are stored one path per line in a
+ * Favorite folders of the file dialog: reading and writing the list, with no
+ * JavaFX (the list widget lives in FileDialogController). They are stored one
+ * path per line in a
  * text file in the user's home folder, so they survive between sessions.
  */
 final class Favorites {
@@ -22,32 +18,6 @@ final class Favorites {
 	private static final Path FILE = Path.of(System.getProperty("user.home"), ".workers-favorites.txt");
 
 	private Favorites() {
-	}
-
-	/**
-	 * Fills the list and makes a click on a favorite call onOpen with its folder.
-	 */
-	static void setup(ListView<Path> list, Consumer<Path> onOpen) {
-		list.getItems().setAll(load());
-		list.setCellFactory(_ -> {
-			var cell = new ListCell<Path>() {
-
-				@Override
-				protected void updateItem(Path p, boolean empty) {
-					super.updateItem(p, empty);
-					setText(empty || p == null ? null : name(p));
-					setTooltip(empty || p == null ? null : new Tooltip(p.toString()));
-				}
-
-			};
-			// Per cell, so clicking on the empty area of the list does nothing
-			cell.setOnMouseClicked(ev -> {
-				if (ev.getButton() == MouseButton.PRIMARY && !cell.isEmpty()) {
-					onOpen.accept(cell.getItem());
-				}
-			});
-			return cell;
-		});
 	}
 
 	/**
@@ -94,10 +64,6 @@ final class Favorites {
 		} catch (InvalidPathException _) {
 			// ignore a line that is not a valid path
 		}
-	}
-
-	private static String name(Path p) {
-		return p.getFileName() != null ? p.getFileName().toString() : p.toString();
 	}
 
 }

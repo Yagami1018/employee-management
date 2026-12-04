@@ -1,8 +1,6 @@
 package cu.uho.workers.controller.form;
 
 import static cu.uho.workers.controller.common.ControllerHelper.show;
-import static cu.uho.workers.controller.form.EvaluationsEditor.setupEvaluations;
-import static cu.uho.workers.controller.form.EvaluationsEditor.setupEvaluationsColumns;
 
 import java.time.Month;
 import java.time.Year;
@@ -10,6 +8,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 import cu.uho.workers.controller.common.ControllerHelper;
 import cu.uho.workers.controller.common.Dialogs;
@@ -22,6 +21,8 @@ import cu.uho.workers.model.Sex;
 import cu.uho.workers.model.Technician;
 import cu.uho.workers.model.ValidationError;
 import cu.uho.workers.model.Worker;
+import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -37,6 +38,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -68,13 +70,13 @@ public class WorkerFormController {
 		categoryCB.setConverter(I18n.enumConverter());
 		categoryCB.valueProperty().addListener((_, _, newSelect) -> showPanel(newSelect));
 		categoryCB.getSelectionModel().selectFirst();
-		setupEvaluationsColumns(monthsCol, evaluationsCol);
+		EvaluationColumns.setup(monthsCol, evaluationsCol);
 		evaluationsTV.setItems(rows);
 		int current = Year.now().getValue();
 		yearSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(MIN_YEAR, current, current));
 		yearSpinner.valueProperty().addListener((_, _, _) -> loadRows());
 		loadRows();
-		setupEvaluations(evaluationsTV, evaluationTF, editEvaluationBtn, removeEvaluationBtn);
+		setupEvaluations();
 	}
 
 	private void showPanel(Category category) {
@@ -216,6 +218,68 @@ public class WorkerFormController {
 
 	private void close() {
 		((Stage) categoryCB.getScene().getWindow()).close();
+	}
+
+	private void setupEvaluations() {
+
+		var model = evaluationsTV.getSelectionModel();
+		var selected = model.selectedItemProperty();
+
+		// Buttons follow the selected row: edit/add text, remove only if there is a
+		// value.
+		editEvaluationBtn.disableProperty().bind(selected.isNull());
+		editEvaluationBtn.textProperty()
+				.bind(Bindings.createStringBinding(() -> I18n.get(
+						selected.get() != null && selected.get().evaluation() != null ? "button.edit" : "button.add"),
+						selected));
+		removeEvaluationBtn.disableProperty().bind(Bindings
+				.createBooleanBinding(() -> selected.get() == null || selected.get().evaluation() == null, selected));
+
+		/*
+		 * Selecting a month puts its value in the field (empty if not evaluated).
+		 * runLater: the table takes the focus after the click, so the request must
+		 * wait.
+		 */
+		selected.addListener((_, _, row) -> {
+			evaluationTF.setText(row == null || row.evaluation() == null ? "" : String.valueOf(row.evaluation()));
+			if (row != null) {
+				Platform.runLater(() -> {
+					evaluationTF.requestFocus();
+					evaluationTF.selectAll();
+				});
+			}
+		});
+
+		/*
+		 * Up/down in the field move the table selection. The filter runs before the
+		 * field handles the key, so the cursor does not move inside the text.
+		 */
+		evaluationTF.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+			int i = model.getSelectedIndex();
+			int last = evaluationsTV.getItems().size() - 1;
+			switch (e.getCode()) {
+				case UP -> model.clearAndSelect(Math.max(i - 1, 0));
+				case DOWN -> model.clearAndSelect(Math.min(i + 1, last));
+				default -> {
+					return;
+				}
+			}
+			e.consume();
+			evaluationsTV.scrollTo(model.getSelectedIndex());
+		});
+		/*
+		 * Focusing the field with no month selects the first month without
+		 * evaluation, or January if every month already has one
+		 */
+		evaluationTF.focusedProperty().addListener((_, _, focused) -> {
+			if (!focused || model.getSelectedIndex() >= 0) {
+				return;
+			}
+			ObservableList<Evaluation> items = evaluationsTV.getItems();
+			int first = IntStream.range(0, items.size()).filter(k -> items.get(k).evaluation() == null).findFirst()
+					.orElse(0);
+			model.clearAndSelect(first);
+		});
 	}
 
 }
