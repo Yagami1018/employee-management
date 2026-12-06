@@ -51,13 +51,6 @@ public final class ControllerHelper {
 		n.setManaged(on);
 	}
 
-	public static void makeReadOnly(Node... nodes) {
-		for (Node node : nodes) {
-			node.setMouseTransparent(true);
-			node.setFocusTraversable(false);
-		}
-	}
-
 	public static boolean switchLanguage(Locale locale) {
 		if (I18n.getLocale() != locale) {
 			I18n.setLocale(locale);

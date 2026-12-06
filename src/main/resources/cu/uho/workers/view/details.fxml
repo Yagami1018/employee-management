@@ -43,29 +43,7 @@
         </GridPane>
         <TitledPane animated="false" collapsible="false" text="%listview.monthly.evaluations" VBox.vgrow="ALWAYS">
             <content>
-                <HBox prefWidth="250.0" spacing="10.0">
-                    <children>
-                        <VBox spacing="8.0" HBox.hgrow="ALWAYS">
-                            <children>
-                                <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                    <children>
-                                        <Label text="%label.year" />
-                                        <Spinner fx:id="yearSpinner" prefWidth="90.0" />
-                                    </children>
-                                </HBox>
-                                <TableView fx:id="evaluationsTV" VBox.vgrow="ALWAYS">
-                                    <columns>
-                                        <TableColumn fx:id="monthsCol" editable="false" prefWidth="163.0" sortable="false" text="%table.col.months" />
-                                        <TableColumn fx:id="evaluationsCol" editable="false" prefWidth="108.0" text="%table.col.evaluations" />
-                                    </columns>
-                                    <columnResizePolicy>
-                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                                    </columnResizePolicy>
-                                </TableView>
-                            </children>
-                        </VBox>
-                    </children>
-                </HBox>
+                <fx:include fx:id="evaluations" source="evaluations-view.fxml"/>
             </content>
         </TitledPane>
         <StackPane prefWidth="200.0">

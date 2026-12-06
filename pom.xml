@@ -42,7 +42,7 @@
                         <configuration>
                             <mainClass>cu.uho.workers/cu.uho.workers.App</mainClass>
                             <launcher>App</launcher>
-                            <jlinkImageName>app-runtime</jlinkImageName>
+                            <jlinkImageName>worker-manager</jlinkImageName>
                         </configuration>
                     </execution>
                 </executions>
@@ -52,14 +52,32 @@
                 <artifactId>jpackage-maven-plugin</artifactId>
                 <version>1.5.0</version>
                 <configuration>
-                    <name>WorkerManagement</name>
+                    <name>Worker Manager</name>
                     <appVersion>1.0</appVersion>
                     <vendor>XNAK3</vendor>
-                    <type>DEB</type>
                     <module>cu.uho.workers/cu.uho.workers.App</module>
-                    <runtimeImage>${project.build.directory}/app-runtime</runtimeImage>
+                    <runtimeImage>${project.build.directory}/worker-manager</runtimeImage>
                     <destination>${project.build.directory}/dist</destination>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>win</id>
+                        <configuration>
+                            <type>MSI</type>
+                            <winMenu>true</winMenu>
+                            <winShortcut>true</winShortcut>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>linux</id>
+                        <configuration>
+                            <type>DEB</type>
+                            <linuxShortcut>true</linuxShortcut>
+                            <linuxPackageName>worker-manager</linuxPackageName>
+                            <linuxAppCategory>Utility</linuxAppCategory>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

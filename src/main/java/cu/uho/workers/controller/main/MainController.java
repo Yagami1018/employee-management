@@ -173,7 +173,7 @@ public class MainController {
 	private void onSave() {
 		try {
 			document.save();
-			setStatus(statusLbl, "label.status.saved", document.currentFileProperty().toString());
+			setStatus(statusLbl, "label.status.saved", document.currentFileProperty().getValue().toString());
 		} catch (IOException e) {
 			Dialogs.show(AlertType.ERROR, I18n.get("error.file.save"));
 		}
