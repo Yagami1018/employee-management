@@ -36,16 +36,11 @@
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
-                <executions>
-                    <execution>
-                        <id>default-cli</id>
-                        <configuration>
-                            <mainClass>cu.uho.workers/cu.uho.workers.App</mainClass>
-                            <launcher>App</launcher>
-                            <jlinkImageName>worker-manager</jlinkImageName>
-                        </configuration>
-                    </execution>
-                </executions>
+                <configuration>
+                    <mainClass>cu.uho.workers/cu.uho.workers.App</mainClass>
+                    <launcher>App</launcher>
+                    <jlinkImageName>worker-manager</jlinkImageName>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.panteleyev</groupId>
