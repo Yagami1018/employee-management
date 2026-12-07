@@ -34,7 +34,7 @@ public class DetailsController {
 
     @FXML
     private void initialize() {
-        makeReadOnly(categoryTF, idTF, nameTF, addressTA, salaryGroupTF, managedAreaTF, femaleRB, maleRB, anirMemberChk,
+        makeReadOnly(categoryTF, salaryGroupTF, femaleRB, maleRB, anirMemberChk,
                 postgraduateStudiesChk, rotatingShiftsChk, inCadreReserveChk);
         evaluationsController.setEditable(false);
     }

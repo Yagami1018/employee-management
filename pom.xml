@@ -62,19 +62,23 @@
                 <executions>
                     <execution>
                         <id>win</id>
+                        <phase>none</phase>
                         <configuration>
                             <type>MSI</type>
                             <winMenu>true</winMenu>
                             <winShortcut>true</winShortcut>
+                            <icon>${project.basedir}/packaging/worker.ico</icon>
                         </configuration>
                     </execution>
                     <execution>
                         <id>linux</id>
+                        <phase>none</phase>
                         <configuration>
                             <type>DEB</type>
                             <linuxShortcut>true</linuxShortcut>
                             <linuxPackageName>worker-manager</linuxPackageName>
                             <linuxAppCategory>Utility</linuxAppCategory>
+                            <icon>${project.basedir}/packaging/worker-512.png</icon>
                         </configuration>
                     </execution>
                 </executions>
