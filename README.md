@@ -1,51 +1,65 @@
-# Worker-Management
+# Worker-Manager
 Cuba, UHO Oscar Lucero Moya, Software Engineering, Programming II final project: A desktop app that manages workers for a state enterprise.
+
+## Requirements
+
+- JDK 25 (it includes `jpackage`) and Maven.
+- `jpackage` only builds for the operating system where it runs build on Windows for Windows and on Linux for Linux. Do not copy the `target` folder from one OS to the other.
+- Windows installers (`msi`): [WiX Toolset 3.x](https://github.com/wixtoolset/wix3/releases) installed on the build machine. Not needed for the app-image.
+- Linux installers (`deb`): `fakeroot` and `dpkg-deb` (on Debian/Ubuntu: `sudo apt install fakeroot`). Not needed for the app-image.
+
+## Run from source
+
+```
+mvn javafx:run
+```
 
 ## Build instructions
 
-### First create the runtime image for your SO (Windows or Linux currently supported)
+### 1. First create the runtime image (JavaFX + the app) for your OS
 
 ```
-mvn clean package javafx:jlink
+mvn clean javafx:jlink
 ```
 
-### Put javafx jmods into target/modules
+Run this step again every time the code changes, before packaging. The image is created in `target/worker-manager`.
+
+### 2. Package with `jpackage`
+
+The options shared by all the commands are in `packaging/common.txt`. The result is created in `target/dist`.
+
+#### Installers
+On Windows (`msi`):
 
 ```
-mvn dependency:copy-dependencies -DoutputDirectory=target/modules
+jpackage @packaging/common.txt --type msi --icon packaging/worker.ico --win-menu --win-shortcut --win-dir-chooser --win-upgrade-uuid b411b4ab-d298-49c3-b2e7-469fa0c5a44d
 ```
 
-### Copy the .jar containing the app and resources to modules, this directory has to contain the javafx jmods and the application jar
+On Linux (`deb`):
 
 ```
-cp target/employee-management-1.0.jar target/modules
+jpackage @packaging/common.txt --type deb --icon packaging/worker-512.png --linux-shortcut --linux-package-name worker-manager --linux-app-category Utility
 ```
 
-### Then execute the jpackage tool installed with the JDK to create an installer or an App-Image (Executable without installer)
+#### Executables only (no installer, no admin rights)
 
-### Installers
-#### On Windows
-
-```
-jpackage --name "Worker Manager" --dest target/dist --type msi --app-version 1.0 --runtime-image target/worker-manager --vendor XNAK3 --module-path target/classes --module cu.uho.workers/cu.uho.workers.App --icon packaging/worker.ico --win-menu --win-shortcut --win-dir-chooser
-```
-
-#### On Linux
+On Windows:
 
 ```
-jpackage --name "Worker Manager" --dest target/dist --type deb --app-version 1.0 --runtime-image target/worker-manager --vendor XNAK3 --module-path target/classes --module cu.uho.workers/cu.uho.workers.App --icon packaging/worker-512.png --linux-shortcut --linux-package-name worker-manager --linux-app-category Utility
+jpackage @packaging/common.txt --type app-image --icon packaging/worker.ico
 ```
 
-### Executables only
-
-#### On Windows 
+On Linux:
 
 ```
-jpackage --name "Worker Manager" --dest target/dist --type app-image --app-version 1.0 --runtime-image target/worker-manager --vendor XNAK3 --module-path target/classes --module cu.uho.workers/cu.uho.workers.App --icon packaging/worker.ico
+jpackage @packaging/common.txt --type app-image --icon packaging/worker-512.png
 ```
 
-#### On Linux
+### 3. Run the result
+- Windows installer: double click the `.msi`. App-image: `target\dist\Worker Manager\Worker Manager.exe`
+- Linux installer: `sudo apt install ./target/dist/*.deb`. App-image: `"target/dist/Worker Manager/bin/Worker Manager"`
 
-```
-jpackage --name "Worker Manager" --dest target/dist --type app-image --app-version 1.0 --runtime-image target/worker-manager --vendor XNAK3 --module-path target/classes --module cu.uho.workers/cu.uho.workers.App --icon packaging/worker-512.png 
-```
+## Notes
+
+- The installers and executables are not signed. On Windows, SmartScreen may warn about an unknown publisher: choose "More info" and then "Run anyway".
+- The app creates a hidden file `.workers-favorites.txt` in the user's home folder with the favorite folders of the file dialog.
