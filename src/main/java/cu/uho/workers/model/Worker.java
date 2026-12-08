@@ -16,7 +16,7 @@ import java.util.Objects;
  */
 public abstract sealed class Worker implements Serializable permits Laborer, Technician, Manager {
 
-	private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 2L;
 
 	private static LocalDate birthdate(String id) {
 		int yy = Integer.parseInt(id.substring(0, 2));
@@ -57,6 +57,9 @@ public abstract sealed class Worker implements Serializable permits Laborer, Tec
 	public void setEvaluation(int year, Month month, double value) {
 		if (value < 0) {
 			throw new InvalidWorkerDataException(ValidationError.NEGATIVE_EVALUATION);
+		}
+		if (value > 100) {
+			throw new InvalidWorkerDataException(ValidationError.EVALUATION_OUT_OF_BOUNDS);
 		}
 		evaluations.computeIfAbsent(year, _ -> new EnumMap<>(Month.class)).put(month, value);
 	}

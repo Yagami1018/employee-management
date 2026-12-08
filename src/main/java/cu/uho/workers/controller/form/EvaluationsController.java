@@ -125,6 +125,9 @@ public class EvaluationsController {
 			if (evaluation < 0) {
 				throw new InvalidWorkerDataException(ValidationError.NEGATIVE_EVALUATION);
 			}
+			if(evaluation > 100) {
+				throw new InvalidWorkerDataException(ValidationError.EVALUATION_OUT_OF_BOUNDS);
+			}
 			Month month = rows.get(i).month();
 			draft.computeIfAbsent(yearSpinner.getValue(), _ -> new EnumMap<>(Month.class)).put(month, evaluation);
 			int next = Math.min(i + 1, rows.size() - 1);
