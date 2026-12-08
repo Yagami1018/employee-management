@@ -17,13 +17,16 @@ import javafx.stage.Stage;
 
 public class App extends Application {
 
+	public static final int[] ICON_RESOLUTIONS = { 16, 32, 48, 64, 128, 256 };
+	public static final String ICON_PATH = "/cu/uho/workers/view/worker-%d.png";
+
 	@Override
 	public void start(Stage stage) throws IOException {
 		var document = new WorkerDocument(new WorkerService());
 		var scene = new Scene(MainController.createView(document));
 		stage.setScene(scene);
-		for (int s : new int[] { 16, 32, 48, 64, 128, 256 }) {
-			stage.getIcons().add(new Image(App.class.getResourceAsStream("/cu/uho/workers/view/worker-" + s + ".png")));
+		for (int s : ICON_RESOLUTIONS) {
+			stage.getIcons().add(new Image(App.class.getResourceAsStream(ICON_PATH.formatted(s))));
 		}
 		setWindow(stage);
 		installCloseGuard(stage, document);

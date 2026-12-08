@@ -63,6 +63,21 @@ public class EvaluationsController {
 		monthsCol.setCellValueFactory(r -> new ReadOnlyStringWrapper(
 				r.getValue().month().getDisplayName(TextStyle.FULL, I18n.getLocale())));
 		evaluationsCol.setCellValueFactory(r -> new ReadOnlyObjectWrapper<>(r.getValue().evaluation()));
+
+		monthsCol.setCellFactory(_ -> new TableCell<>() {
+
+			@Override
+			protected void updateItem(String m, boolean empty) {
+				super.updateItem(m, empty);
+				if (empty || m == null) {
+					setText(null);
+				} else {
+					var first = m.charAt(0);
+					setText(Character.isUpperCase(first) ? m : Character.toUpperCase(first) + m.substring(1));
+				}
+			}
+
+		});
 		evaluationsCol.setCellFactory(_ -> new TableCell<>() {
 
 			@Override
@@ -70,6 +85,7 @@ public class EvaluationsController {
 				super.updateItem(v, empty);
 				setText(empty || v == null ? null : I18n.decimal(v, 2));
 			}
+
 		});
 		evaluationsTV.setItems(rows);
 
@@ -125,7 +141,7 @@ public class EvaluationsController {
 			if (evaluation < 0) {
 				throw new InvalidWorkerDataException(ValidationError.NEGATIVE_EVALUATION);
 			}
-			if(evaluation > 100) {
+			if (evaluation > 100) {
 				throw new InvalidWorkerDataException(ValidationError.EVALUATION_OUT_OF_BOUNDS);
 			}
 			Month month = rows.get(i).month();
@@ -172,7 +188,8 @@ public class EvaluationsController {
 		var model = evaluationsTV.getSelectionModel();
 		var selected = model.selectedItemProperty();
 
-		// Buttons follow the selected row: edit/add text, remove only if there is a value
+		// Buttons follow the selected row: edit/add text, remove only if there is a
+		// value
 		editEvaluationBtn.disableProperty().bind(selected.isNull());
 		editEvaluationBtn.textProperty().bind(Bindings.createStringBinding(() -> I18n
 				.get(selected.get() != null && selected.get().evaluation() != null ? "button.edit" : "button.add"),
@@ -182,7 +199,8 @@ public class EvaluationsController {
 						selected));
 
 		// Selecting a month puts its value in the field (empty if not evaluated).
-		// runLater: the table takes the focus after the click, so the request must wait.
+		// runLater: the table takes the focus after the click, so the request must
+		// wait.
 		selected.addListener((_, _, row) -> {
 			evaluationTF.setText(row == null || row.evaluation() == null ? "" : String.valueOf(row.evaluation()));
 			if (row != null) {
