@@ -27,6 +27,7 @@ public final class ControllerHelper {
 			init.accept(controller);
 
 			var stage = new Stage();
+			stage.getIcons().setAll(((Stage) WindowManager.getWindow()).getIcons());
 			WindowManager.lockMinSize(stage);
 			stage.setTitle(title);
 			stage.initOwner(WindowManager.getWindow());

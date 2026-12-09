@@ -33,9 +33,7 @@ public final class Dialogs {
         a.setTitle(null);
         a.setHeaderText(null);
         var stage = (Stage) a.getDialogPane().getScene().getWindow();
-        for (int res : App.ICON_RESOLUTIONS) {
-            stage.getIcons().add(new Image(Dialogs.class.getResourceAsStream(App.ICON_PATH.formatted(res))));
-        }
+        stage.getIcons().setAll(((Stage) WindowManager.getWindow()).getIcons());
         return a;
     }
 
