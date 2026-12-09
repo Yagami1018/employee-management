@@ -4,3 +4,4 @@
 --vendor XNAK3
 --runtime-image target/image
 --module cu.uho.workers/cu.uho.workers.App
+--java-options --enable-native-access=javafx.graphics
