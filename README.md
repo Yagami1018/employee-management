@@ -16,17 +16,17 @@ mvn javafx:run
 
 ## Build instructions
 
-### 1. First create the runtime image (JavaFX + the app) for your OS
+### 1. Build the app and collect its modules
 
 ```
-mvn clean javafx:jlink
+mvn clean package
 ```
 
-Run this step again every time the code changes, before packaging. The image is created in `target/worker-manager`.
+This compiles the app and leaves its JAR, together with the JavaFX modules for your OS, in `target/modules`. Run this step again every time the code changes. Do not copy `target/modules` between operative systems: the JavaFX JARs are specific to the system that built them.
 
 ### 2. Package with `jpackage`
 
-The options shared by all the commands are in `packaging/common.txt`. The result is created in `target/dist`.
+The options shared by all the commands are in `packaging/common.txt`. `jpackage` builds the runtime image by itself (it runs `jlink` with the modules in `target/modules`). The result is created in `target/dist`.
 
 #### Installers
 On Windows (`msi`):
