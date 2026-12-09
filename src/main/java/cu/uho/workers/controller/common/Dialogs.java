@@ -1,12 +1,10 @@
 package cu.uho.workers.controller.common;
 
-import cu.uho.workers.App;
 import cu.uho.workers.i18n.I18n;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
-import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 public final class Dialogs {
