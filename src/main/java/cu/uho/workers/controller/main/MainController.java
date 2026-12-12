@@ -246,7 +246,7 @@ public class MainController {
 	// #region Help Menu
 	@FXML
 	private void onAbout() {
-		var authors = String.join("\n", "\nHector Alejandro Cuza Leyva", "Thomas", "Alberto");
+		var authors = String.join("\n", "\nHector Alejandro Cuza Leyva", "Thomas Trasobares Batista", "Alberto Coello Fuentes");
 		var text = String.join("\n",
 				line("help.about.description.key", I18n.get("help.about.description.value")),
 				"Java: 25 LTS",
@@ -310,12 +310,10 @@ public class MainController {
 			Category category = selected == null ? null : selected.category();
 			String text = searchTF.getText() == null ? "" : searchTF.getText().strip().toLowerCase();
 
-			Predicate<Worker> matchesCategory = worker -> worker.getCategory() == category;
-			Predicate<Worker> matchesName = worker -> worker.getName().toLowerCase().contains(text);
-			Predicate<Worker> matchesId = worker -> worker.getId().contains(text);
+			Predicate<Worker> matchesCategory = w -> category == null || w.getCategory() == category;
+			Predicate<Worker> matchesNameOrID = w -> text.isEmpty() || w.getName().toLowerCase().contains(text) || w.getId().contains(text);
 
-			filtered.setPredicate(worker -> (category == null || matchesCategory.test(worker))
-					&& (text.isEmpty() || matchesName.or(matchesId).test(worker)));
+			filtered.setPredicate((matchesCategory).and(matchesNameOrID));
 		};
 
 		categoryFilterCB.valueProperty().addListener((_, _, _) -> applyFilter.run());

@@ -39,7 +39,7 @@ public abstract sealed class Worker implements Serializable permits Laborer, Tec
 
 	public Worker(String id, String name, Sex sex, String address) {
 		if (id == null || !id.matches("\\d{11}")) {
-			throw new InvalidWorkerDataException(id.length());
+			throw new InvalidWorkerDataException(id != null ? id.length() : 0);
 		}
 		if (name == null || name.isBlank()) {
 			throw new InvalidWorkerDataException(ValidationError.NAME_REQUIRED);
